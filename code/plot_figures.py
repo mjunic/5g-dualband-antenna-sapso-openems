@@ -79,7 +79,7 @@ def style_origin_ax(ax, minor_x=True, minor_y=True, grid=True):
         ax.grid(True, which="major", ls=":", lw=0.65, color="#94A3B8", alpha=0.55)
 
 
-def export_origin_csvs(summary, ab_npz, v7, v7_npz, ver_a):
+def export_origin_csvs(summary, ab_npz, v7, v7_npz, ver_a, v8_core, v8_ms):
     pd.DataFrame({
         "Freq_GHz": v7_npz["freq_ghz"],
         "S11_Initial_FinePML_dB": v7_npz["s11_init_db"],
@@ -91,6 +91,49 @@ def export_origin_csvs(summary, ab_npz, v7, v7_npz, ver_a):
         "Im_Zin_Ohm": v7_npz["zin_opt_im"],
         "VSWR": v7_npz["vswr_opt"],
     }).to_csv(os.path.join(ORIGIN_DIR, "fig5_s11_impedance_convergence.csv"), index=False, encoding="utf-8-sig")
+
+    cv9 = v8_core["cv_9model_fair_fusion"]
+    pd.DataFrame([
+        {
+            "Model": k, "R2": cv9[k]["r2"], "RMSE": cv9[k]["rmse"], "MAE": cv9[k]["mae_all"],
+            "MAE_Infill24": cv9[k]["mae_infill24"], "Spearman": cv9[k]["spearman_all"],
+        }
+        for k in ["log_db", "complex_ri", "linear_mag", "power_spec", "scalar",
+                  "log_db_hyb", "complex_ri_hyb", "linear_mag_hyb", "power_spec_hyb"]
+    ]).to_csv(os.path.join(ORIGIN_DIR, "fig2a_v8_9model_fair_fusion_cv.csv"), index=False, encoding="utf-8-sig")
+
+    pd.DataFrame([
+        {
+            "Seed": s["seed_idx"],
+            "TR_Fine_Jrob": s["fine_champions"]["tr_random"]["j_rob"],
+            "CB_Fine_Jrob": s["fine_champions"]["mf_const_bias"]["j_rob"],
+            "AR1_Fine_Jrob": s["fine_champions"]["mf_ar1_gp"]["j_rob"],
+            "TR_Added8_Mean": s["added8_mean_j_rob"]["tr_random"],
+            "CB_Added8_Mean": s["added8_mean_j_rob"]["mf_const_bias"],
+            "AR1_Added8_Mean": s["added8_mean_j_rob"]["mf_ar1_gp"],
+            "TR_Blind420k_Jnom": s["blind_ultra_champions"]["tr_random"]["j_nom"],
+            "CB_Blind420k_Jnom": s["blind_ultra_champions"]["mf_const_bias"]["j_nom"],
+            "AR1_Blind420k_Jnom": s["blind_ultra_champions"]["mf_ar1_gp"]["j_nom"],
+            "TR_Blind420k_Jrob": s["blind_ultra_champions"]["tr_random"]["j_rob"],
+            "CB_Blind420k_Jrob": s["blind_ultra_champions"]["mf_const_bias"]["j_rob"],
+            "AR1_Blind420k_Jrob": s["blind_ultra_champions"]["mf_ar1_gp"]["j_rob"],
+        }
+        for s in v8_ms["seeds"]
+    ]).to_csv(os.path.join(ORIGIN_DIR, "fig4b_v8_10seed_paired_multifidelity.csv"), index=False, encoding="utf-8-sig")
+
+    fac = v8_core["unified_driver_2x2_factorial"]["cases"]
+    pd.DataFrame([
+        {
+            "Case": tag, "Cells": fac[tag]["n_cells"],
+            "S11_4p9_dB": fac[tag]["farfield"]["4p9"]["s11_db"],
+            "G0_4p9_dBi": fac[tag]["farfield"]["4p9"]["G0_dBi"],
+            "RG0_4p9_dBi": fac[tag]["farfield"]["4p9"]["RG0_dBi"],
+            "H_dip_4p9_dB": fac[tag]["farfield"]["4p9"]["H_dip_dB"],
+            "XPD_3p5_min30_dB": fac[tag]["farfield"]["3p5"]["XPD_H_min_30deg_dB"],
+            "XPD_4p9_34deg_dB": fac[tag]["farfield"]["4p9"]["H_34deg_XPD_dB"],
+        }
+        for tag in ["design_a_unified", "design_a_narrow_wp", "b_wide_ln0", "b_narrow_ln0", "b_wide_ln8", "b_narrow_ln8_final"]
+    ]).to_csv(os.path.join(ORIGIN_DIR, "table_v8_2x2_factorial_unified.csv"), index=False, encoding="utf-8-sig")
 
     pd.DataFrame([
         {
@@ -263,10 +306,10 @@ def plot_fig1_geometry(x_opt, x_design_a):
     plt.close()
 
 
-def plot_fig2_cv_and_sensitivity(summary, v7):
+def plot_fig2_cv_and_sensitivity(summary, v8_core):
     cv_hyb = summary["cv_hybrid_5fold"]
     cv_sc = summary["cv_scalar_5fold"]
-    cv6 = v7["cv_6rep_js_5fold"]
+    cv9 = v8_core["cv_9model_fair_fusion"]
 
     y_true = np.array(cv_hyb["y_true"])
     y_pred = np.array(cv_hyb["y_pred"])
@@ -290,35 +333,42 @@ def plot_fig2_cv_and_sensitivity(summary, v7):
                  ecolor="#93C5FD", elinewidth=0.95, capsize=1.8, markersize=5.0, label="PS-GPR 闭环加点样本 (24组)")
 
     ax1.text(0.035, 0.955,
-             f"双通道融合基 (全目标 $J$ / 纯匹配 $J_S$)\n$R^2 = {cv_hyb['r2']:.4f}$ / ${cv6['hybrid']['r2']:.4f}$\n"
-             f"$\\mathrm{{RMSE}} = {cv_hyb['rmse']:.2f}$ / ${cv6['hybrid']['rmse']:.2f}$\n"
-             f"$\\mathrm{{MAE}} = {cv_hyb['mae']:.2f}$ / ${cv6['hybrid']['mae_all']:.2f}$",
-             transform=ax1.transAxes, va="top", ha="left", fontsize=8.7,
-             bbox=dict(boxstyle="square,pad=0.30", facecolor="white", edgecolor="#475569", lw=0.85))
+             f"功率谱+标量融合 (全目标 $J$ / $J_S$)\n$R^2 = {cv_hyb['r2']:.4f}$ / ${cv9['power_spec_hyb']['r2']:.4f}$\n"
+             f"$\\mathrm{{RMSE}} = {cv_hyb['rmse']:.2f}$ / ${cv9['power_spec_hyb']['rmse']:.2f}$\n"
+             f"复数谱+标量 $J_S$: $R^2 = {cv9['complex_ri_hyb']['r2']:.4f}$",
+             transform=ax1.transAxes, va="top", ha="left", fontsize=8.4,
+             bbox=dict(boxstyle="square,pad=0.28", facecolor="white", edgecolor="#475569", lw=0.85))
 
-    # 右下角小插图：严格同口径纯匹配 J_S 6 种表征（含线性幅值 |Gamma|！）
-    ax_in = ax1.inset_axes([0.48, 0.08, 0.49, 0.35])
-    rep_names = ["对数谱", "复数谱", "功率谱", "幅值$|\\Gamma|$", "标量", "融合基"]
-    rep_vals = [cv6["log_db"]["r2"], cv6["complex_ri"]["r2"], cv6["power_spec"]["r2"],
-                cv6["linear_mag"]["r2"], cv6["scalar"]["r2"], cv6["hybrid"]["r2"]]
-    rep_cols = ["#64748B", "#94A3B8", C_TEAL, "#0284C7", C_AMBER, C_NAVY]
-    bars_in = ax_in.bar(np.arange(len(rep_names)), rep_vals, color=rep_cols, width=0.62, edgecolor="#1E293B", lw=0.65)
-    ax_in.set_ylim(0.75, 0.915)
-    ax_in.set_xticks(np.arange(len(rep_names)))
-    ax_in.set_xticklabels(rep_names, fontsize=7.0)
-    ax_in.tick_params(axis="y", labelsize=7.2, direction="in")
-    ax_in.set_ylabel("$R^2$", fontsize=7.8, labelpad=1)
-    ax_in.set_title("同口径 $J_S$ 六种表征 5 折 $R^2$ (12模态/32MC)", fontsize=7.4, fontweight="bold", pad=3,
-                    bbox=dict(boxstyle="square,pad=0.12", facecolor="white", edgecolor="none", alpha=0.92))
+    # 右下角小插图：9 模型公平融合消融（5 单模型 + 4 等权双通道融合！）
+    ax_in = ax1.inset_axes([0.39, 0.09, 0.585, 0.365])
+    rep_names = ["对数", "复数", "功率", "幅值", "标量", "对+标", "功+标", "幅+标", "复+标"]
+    rep_vals = [
+        cv9["log_db"]["r2"], cv9["complex_ri"]["r2"], cv9["power_spec"]["r2"],
+        cv9["linear_mag"]["r2"], cv9["scalar"]["r2"],
+        cv9["log_db_hyb"]["r2"], cv9["power_spec_hyb"]["r2"],
+        cv9["linear_mag_hyb"]["r2"], cv9["complex_ri_hyb"]["r2"],
+    ]
+    rep_cols = ["#94A3B8", "#64748B", C_TEAL, "#0284C7", C_AMBER, "#475569", C_NAVY, "#1D4ED8", C_RED]
+    xi = np.arange(len(rep_names))
+    bars_in = ax_in.bar(xi, rep_vals, color=rep_cols, width=0.66, edgecolor="#1E293B", lw=0.6)
+    ax_in.axvline(4.5, color="#334155", ls="--", lw=0.85)
+    ax_in.set_ylim(0.75, 0.925)
+    ax_in.set_xticks(xi)
+    ax_in.set_xticklabels(rep_names, fontsize=6.2, rotation=24, ha="right")
+    ax_in.tick_params(axis="y", labelsize=6.8, direction="in")
+    ax_in.set_ylabel("$R^2$", fontsize=7.4, labelpad=1)
+    ax_in.set_title("同口径 $J_S$ 九模型公平融合 5 折 $R^2$ (5单 | 4融合)", fontsize=7.0, fontweight="bold", pad=2.5,
+                    bbox=dict(boxstyle="square,pad=0.10", facecolor="white", edgecolor="none", alpha=0.92))
     ax_in.set_facecolor("#F8FAFC")
     for b, rv in zip(bars_in, rep_vals):
-        ax_in.text(b.get_x() + b.get_width() / 2, rv + 0.005, f"{rv:.3f}", ha="center", va="bottom", fontsize=6.6, fontweight="bold")
+        ax_in.text(b.get_x() + b.get_width() / 2, rv + 0.004, f"{rv:.3f}"[1:], ha="center", va="bottom",
+                   fontsize=5.9, fontweight="bold")
 
     ax1.set_xlim(lo, hi); ax1.set_ylim(lo, hi)
     ax1.set_xlabel("openEMS 全波仿真真实目标值 $J(\\mathbf{x})$", fontsize=10.2)
     ax1.set_ylabel("代理模型 5 折交叉验证预测值 $\\hat{J}(\\mathbf{x})$", fontsize=10.2)
-    ax1.set_title("(a) 代理模型 5 折交叉验证与同口径 $J_S$ 六种表征消融", fontsize=10.8, fontweight="bold", pad=8)
-    ax1.legend(loc="upper left", bbox_to_anchor=(0.03, 0.69), fontsize=7.8, framealpha=0.95)
+    ax1.set_title("(a) 代理模型 5 折验证与同口径 $J_S$ 九模型公平融合消融", fontsize=10.6, fontweight="bold", pad=8)
+    ax1.legend(loc="upper left", bbox_to_anchor=(0.03, 0.69), fontsize=7.6, framealpha=0.95)
 
     sens = summary["ard_sensitivity_pct"]
     labels_map = {
@@ -428,7 +478,7 @@ def plot_fig3_spectral_and_cokriging(ab_npz, supp_v6, v7):
     plt.close()
 
 
-def plot_fig4_ablation_convergence(ab_npz, v7):
+def plot_fig4_ablation_convergence(ab_npz, v7, v8_ms):
     c_dpso65 = np.array(v7["direct_pso_65lf"]["costs"])
     c_sc = ab_npz["scalar_costs"]
     c_ps = ab_npz["cs_costs"]
@@ -441,7 +491,7 @@ def plot_fig4_ablation_convergence(ab_npz, v7):
     b_cb = np.minimum.accumulate([r["j_rob"] for r in fmf["mf_const_bias"]["records"]])
     b_ar = np.minimum.accumulate([r["j_rob"] for r in fmf["mf_ar1_gp"]["records"]])
 
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11.6, 4.7), gridspec_kw={"width_ratios": [1.18, 1.20]})
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11.8, 4.75), gridspec_kw={"width_ratios": [1.14, 1.24]})
     style_origin_ax(ax1)
     style_origin_ax(ax2, minor_x=False)
 
@@ -464,58 +514,72 @@ def plot_fig4_ablation_convergence(ab_npz, v7):
 
     xh = np.arange(66, 66 + len(b_ar))
     ax1.plot(xh, b_tr, ":v", color="#64748B", lw=1.75, markersize=4.2, markevery=2,
-             label=f"TR-Random (+12 Fine $J_{{\\mathrm{{rob}}}}$: {fm(b_tr[-1])})", zorder=5)
+             label=f"TR-Random (基准种子 $J_{{\\mathrm{{rob}}}}$: {fm(b_tr[-1])})", zorder=5)
     ax1.plot(xh, b_cb, "-.p", color=C_PURPLE, lw=1.85, markersize=4.4, markevery=2,
-             label=f"MF-ConstBias (+12 Fine $J_{{\\mathrm{{rob}}}}$: {fm(b_cb[-1])})", zorder=6)
+             label=f"MF-ConstBias (基准种子 $J_{{\\mathrm{{rob}}}}$: {fm(b_cb[-1])})", zorder=6)
     ax1.plot(xh, b_ar, "-D", color=C_RED, lw=2.25, markersize=4.5, markevery=2,
-             label=f"MF-AR1-GP (+12 Fine $J_{{\\mathrm{{rob}}}}$: {fm(b_ar[-1])})", zorder=7)
+             label=f"MF-AR1-GP (基准种子 $J_{{\\mathrm{{rob}}}}$: {fm(b_ar[-1])})", zorder=7)
 
     ax1.set_xlim(1, 78.5); ax1.set_ylim(-12.5, 60.0)
-    ax1.set_xlabel("累计全波仿真次数 (1–65: 粗 MUR；66–77: 精网格 PML_8)", fontsize=10.0)
-    ax1.set_ylabel("各阶段最优代价 (1–65: $J$；66–77: $J_{\\mathrm{rob}}$)", fontsize=10.0)
-    ax1.set_title("(a) 同预算单保真 (65 LF) 与精网格多保真 (+12 HF) 轨迹", fontsize=10.4, fontweight="bold", pad=8)
-    ax1.legend(loc="upper right", bbox_to_anchor=(0.82, 0.80), fontsize=7.3, framealpha=0.96)
+    ax1.set_xlabel("累计全波仿真次数 (1–65: 粗 MUR；66–77: 精网格 PML_8)", fontsize=9.8)
+    ax1.set_ylabel("各阶段最优代价 (1–65: $J$；66–77: $J_{\\mathrm{rob}}$)", fontsize=9.8)
+    ax1.set_title("(a) 同预算单保真 (65 LF) 与精网格多保真 (+12 HF) 轨迹", fontsize=10.3, fontweight="bold", pad=8)
+    ax1.legend(loc="upper right", bbox_to_anchor=(0.84, 0.80), fontsize=7.1, framealpha=0.96)
 
-    # (b) 全部 6 组冻结冠军：Fine PML_8 (~28万) vs 独立盲测超精 PML_8 (~42万) 名义代价 J_nom
-    fin6 = v7["fine_6_champions"]
-    ult6 = v7["blind_ultra_497k_champions"]
-    m_order = [
-        ("direct_pso_65lf",    "直接PSO\n(65 LF)"),
-        ("scalar_gpr_65lf",    "Scalar\n(65 LF)"),
-        ("ps_gpr_65lf",        "PS-GPR\n(65 LF)"),
-        ("tr_random_12hf",     "TR随机\n(+12Fine)"),
-        ("mf_const_bias_12hf", "常数偏置\n(+12Fine)"),
-        ("mf_ar1_gp_12hf",     "AR1-GP\n(+12Fine)"),
-    ]
-    labels_b = [m[1] for m in m_order]
-    fin_vals = [fin6[m[0]]["j_nom"] for m in m_order]
-    ult_vals = [ult6[m[0]]["j_nom"] for m in m_order]
+    # (b) 10 组配对随机种子统计分布箱线图 + 散点：精网格校准层 J_rob vs. 盲测超精网格 J_nom
+    pm = v8_ms["summary_stats"]["per_method"]
+    wx = v8_ms["summary_stats"]["wilcoxon_paired"]
+    f_tr = pm["tr_random"]["fine_j_rob"]["values"]
+    f_cb = pm["mf_const_bias"]["fine_j_rob"]["values"]
+    f_ar = pm["mf_ar1_gp"]["fine_j_rob"]["values"]
+    u_tr = pm["tr_random"]["blind_ultra_j_nom"]["values"]
+    u_cb = pm["mf_const_bias"]["blind_ultra_j_nom"]["values"]
+    u_ar = pm["mf_ar1_gp"]["blind_ultra_j_nom"]["values"]
 
-    xb = np.arange(len(m_order))
-    w = 0.36
-    b1 = ax2.bar(xb - w / 2, fin_vals, width=w, color="#94A3B8", edgecolor="#1E293B", lw=0.8, label="精网格 PML_8 (~28万单元)")
-    b2 = ax2.bar(xb + w / 2, ult_vals, width=w, color=[C_AMBER, C_TEAL, C_NAVY, "#64748B", C_PURPLE, C_RED],
-                 edgecolor="#1E293B", lw=0.9, label="独立盲测超精 PML_8 (~42万单元)")
-    ax2.axhline(0.0, color="#0F172A", lw=1.0)
-    for bar, v in zip(b1, fin_vals):
-        off = 0.25 if v >= 0 else -0.28
-        ax2.text(bar.get_x() + bar.get_width() / 2, v + off, fm(v), ha="center", va="bottom" if v >= 0 else "top",
-                 fontsize=7.4, color="#334155")
-    for idx_u, (bar, v) in enumerate(zip(b2, ult_vals)):
-        off = 0.25 if v >= 0 else -0.28
-        tag = f"{fm(v)}*" if idx_u == 0 else fm(v)
-        ax2.text(bar.get_x() + bar.get_width() / 2, v + off, tag, ha="center", va="bottom" if v >= 0 else "top",
-                 fontsize=7.8, fontweight="bold", color="#0F172A")
+    positions = [1.0, 1.85, 2.70, 4.15, 5.00, 5.85]
+    data_all = [f_tr, f_cb, f_ar, u_tr, u_cb, u_ar]
+    cols_box = ["#94A3B8", "#C4B5FD", "#FCA5A5", "#94A3B8", "#C4B5FD", "#FCA5A5"]
+    cols_edge = ["#475569", C_PURPLE, C_RED, "#475569", C_PURPLE, C_RED]
 
-    ax2.text(0.025, 0.04, "* 直接PSO在超精网格n78最差−5.64 dB(未达−6 dB)；\n  AR1-GP两段均优于−6.55/−7.61 dB，显著优于PS-GPR(+1.30)与常数偏置(+2.69)",
-             transform=ax2.transAxes, fontsize=7.4, color="#1E293B",
-             bbox=dict(boxstyle="square,pad=0.22", facecolor="#FFFBEB", edgecolor="#D97706", lw=0.75))
+    bp = ax2.boxplot(
+        data_all, positions=positions, widths=0.52, patch_artist=True, showfliers=False,
+        medianprops=dict(color="#0F172A", lw=2.0),
+        whiskerprops=dict(color="#334155", lw=1.1),
+        capprops=dict(color="#334155", lw=1.1),
+    )
+    for box, fc, ec in zip(bp["boxes"], cols_box, cols_edge):
+        box.set_facecolor(fc); box.set_edgecolor(ec); box.set_linewidth(1.2); box.set_alpha(0.75)
 
-    ax2.set_xticks(xb); ax2.set_xticklabels(labels_b, fontsize=8.3)
-    ax2.set_ylim(-9.8, 5.2)
-    ax2.set_ylabel("名义目标函数值 $J_{\\mathrm{nom}}$ (越小越优)", fontsize=10.0)
-    ax2.set_title("(b) 6 组冻结冠军：精网格 (~28万) vs. 独立盲测超精 (~42万)", fontsize=10.4, fontweight="bold", pad=8)
-    ax2.legend(loc="upper left", fontsize=7.8, framealpha=0.96)
+    rng_j = np.random.default_rng(7)
+    for pos, vals, ec in zip(positions, data_all, cols_edge):
+        jit = rng_j.uniform(-0.13, 0.13, len(vals))
+        ax2.scatter(pos + jit, vals, s=22, color=ec, edgecolor="white", linewidth=0.5, zorder=5, alpha=0.92)
+        med = float(np.median(vals))
+        med_str = f"+{med:.2f}" if med > 0 else fm(med)
+        y_lbl = min(vals) - 0.28
+        ax2.text(pos, y_lbl, f"中位\n{med_str}", ha="center", va="top",
+                 fontsize=7.3, fontweight="bold", color=ec)
+
+    ax2.axvline(3.42, color="#334155", ls="--", lw=1.0, alpha=0.8)
+    ax2.axhline(0.0, color="#64748B", ls=":", lw=0.9)
+    ax2.text(1.85, 4.45, "精网格校准层 $J_{\\mathrm{rob}}$\nAR1 10/10 胜 ($p=0.0020$)",
+             ha="center", va="top", fontsize=8.0, fontweight="bold", color=C_RED,
+             bbox=dict(boxstyle="square,pad=0.22", facecolor="#FEF2F2", edgecolor=C_RED, lw=0.8))
+    ax2.text(5.00, 4.45, "独立盲测超精 (~42万) $J_{\\mathrm{nom}}$\nAR1中位最优 ($p=0.232$, 均10/10达−6dB)",
+             ha="center", va="top", fontsize=7.6, fontweight="bold", color=C_NAVY,
+             bbox=dict(boxstyle="square,pad=0.22", facecolor="#EFF6FF", edgecolor=C_NAVY, lw=0.8))
+    ax2.text(0.025, 0.03,
+             f"后8次加点均值 $J_{{\\mathrm{{rob}}}}$: AR1={pm['mf_ar1_gp']['added8_mean_j_rob']['mean']:+.2f} vs. "
+             f"TR={pm['tr_random']['added8_mean_j_rob']['mean']:+.2f} / CB={pm['mf_const_bias']['added8_mean_j_rob']['mean']:+.2f} "
+             f"(AR1 10/10 胜, $p={wx['added8_mean_j_rob']['ar1_vs_tr']['p_two_sided']:.4f}$)",
+             transform=ax2.transAxes, fontsize=7.1, color="#1E293B",
+             bbox=dict(boxstyle="square,pad=0.20", facecolor="#FFFBEB", edgecolor="#D97706", lw=0.75))
+
+    ax2.set_xticks(positions)
+    ax2.set_xticklabels(["TR随机", "常数偏置", "AR1-GP", "TR随机", "常数偏置", "AR1-GP"], fontsize=8.1)
+    ax2.set_ylim(-3.6, 4.85)
+    ax2.set_ylabel("目标函数值 (越小越优)", fontsize=10.0)
+    ax2.set_title("(b) 10 组配对随机种子统计分布与 Wilcoxon 检验", fontsize=10.3, fontweight="bold", pad=8)
 
     plt.tight_layout(w_pad=1.6)
     plt.savefig(os.path.join(FIGURES_DIR, "fig4_convergence_comparison.png"), bbox_inches="tight")
@@ -601,7 +665,7 @@ def plot_fig6_surface_currents_3panel(v7_npz):
         (axes[1], v7_npz["cur_a_x"], v7_npz["cur_a_y"], v7_npz["cur_a_Jmag_4p9"], v7_npz["cur_a_Jx_4p9"], v7_npz["cur_a_Jy_4p9"],
          (LpA, WpA, LsA, WsA, WtA, 0.0, xfA), "(b) Design A @ 4.90 GHz\n(宽贴片反相横向驻波 → 法向凹陷)"),
         (axes[2], v7_npz["cur_b_x"], v7_npz["cur_b_y"], v7_npz["cur_b_Jmag_4p9"], v7_npz["cur_b_Jx_4p9"], v7_npz["cur_b_Jy_4p9"],
-         (LpB, WpB, LsB, WsB, WtB, LnB, xfB), "(c) Design B @ 4.90 GHz\n(窄贴片+回缩中心臂 → 法向+9.5 dB)"),
+         (LpB, WpB, LsB, WsB, WtB, LnB, xfB), "(c) Design B @ 4.90 GHz\n(窄贴片+回缩协同 → 法向+9.7 dB)"),
     ]
     pcm_last = None
     for idx_p, (ax, cx, cy, Jm, Jx, Jy, geom, title) in enumerate(panels):
@@ -688,16 +752,15 @@ def _plot_3d_lobe(ax, theta_deg, phi_deg, g_dbi, title, r_floor=-18.0):
     cb.set_label("增益 / dBi", fontsize=9.0)
 
 
-def plot_fig7_design_ab_patterns(v7, v7_npz, ver_a):
-    """图7：2×2 组合图 —— 2D 极坐标含 Ludwig-3 共极化/交叉极化 + Design A/B 对比 + 2°×5° 细密 3D 远场"""
+def plot_fig7_design_ab_patterns(v7, v7_npz, ver_a, v8_core):
+    """图7：2×2 组合图 —— 2D 极坐标含 Ludwig-3 共极化/交叉极化 + 统一驱动 Design A/B 对比 + 2°×5° 细密 3D 远场"""
     th_rad = np.deg2rad(v7_npz["theta_2d"])
     Eco35, Hco35, Hxp35 = v7_npz["Gco_e_3p5"], v7_npz["Gco_h_3p5"], v7_npz["Gxp_h_3p5"]
     Eco49, Hco49, Hxp49 = v7_npz["Gco_e_4p9"], v7_npz["Gco_h_4p9"], v7_npz["Gxp_h_4p9"]
     Gh49_A = ver_a["G_h_4p9"]
 
     ff35, ff49 = v7["new_design_b_farfield"]["3p5"], v7["new_design_b_farfield"]["4p9"]
-    i0_a = int(np.argmin(np.abs(ver_a["theta_2d"])))
-    g0_a_49 = float(Gh49_A[i0_a])
+    g0_a_49 = float(v8_core["unified_driver_2x2_factorial"]["cases"]["design_a_unified"]["farfield"]["4p9"]["G0_dBi"])
     delta_g0 = ff49["G0_dBi"] - g0_a_49
 
     fig = plt.figure(figsize=(10.8, 8.9))
@@ -707,26 +770,25 @@ def plot_fig7_design_ab_patterns(v7, v7_npz, ver_a):
     ax1.set_theta_zero_location("N"); ax1.set_theta_direction(-1)
     ax1.plot(th_rad, np.clip(Eco35, -30, 11), "-", color=C_NAVY, lw=2.05, label="E 面共极化")
     ax1.plot(th_rad, np.clip(Hco35, -30, 11), "--", color=C_RED, lw=1.95, label="H 面共极化")
-    ax1.plot(th_rad, np.clip(Hxp35, -30, 11), "-.", color=C_TEAL, lw=1.5, label="H 面交叉极化 (E面<−40 dB)")
+    ax1.plot(th_rad, np.clip(Hxp35, -30, 11), "-.", color=C_TEAL, lw=1.5, label="H 面交叉极化 (|θ|≤30° XPD≥17.5 dB)")
     ax1.set_rlim(-30, 10); ax1.set_rticks([-10, 0, 10]); ax1.set_rlabel_position(158)
     ax1.tick_params(labelsize=9.0); ax1.grid(True, ls=":", lw=0.75, color="#64748B", alpha=0.65)
     ax1.set_title(
         f"(a) $f_1 = 3.50$ GHz 共极化与交叉极化\n法向增益 $= {ff35['G0_dBi']:.2f}$ dBi，FBR $= {ff35['FBR_dB']:.1f}$ dB，效率 $= {ff35['rad_eff_pct']:.1f}$%",
         fontsize=9.8, fontweight="bold", pad=12,
     )
-    ax1.legend(loc="lower center", bbox_to_anchor=(0.5, -0.22), ncol=2, fontsize=8.0, frameon=True)
+    ax1.legend(loc="lower center", bbox_to_anchor=(0.5, -0.22), ncol=2, fontsize=7.6, frameon=True)
 
     ax2 = fig.add_subplot(gs[0, 1], projection="polar")
     ax2.set_theta_zero_location("N"); ax2.set_theta_direction(-1)
-    ax2.plot(th_rad, np.clip(Eco49, -30, 11), "-", color=C_NAVY, lw=2.0, label="B E 面共极化")
+    ax2.plot(th_rad, np.clip(Eco49, -30, 11), "-", color=C_NAVY, lw=2.0, label="B E 面共极化 (0° XPD>40 dB)")
     ax2.plot(th_rad, np.clip(v7_npz["G_h_4p9"], -30, 11), "--", color=C_RED, lw=2.05, label="B H 面总增益 (凹陷减轻)")
-    ax2.plot(th_rad, np.clip(Hxp49, -30, 11), "-.", color=C_TEAL, lw=1.45, label="B H 面交叉极化")
+    ax2.plot(th_rad, np.clip(Hxp49, -30, 11), "-.", color=C_TEAL, lw=1.45, label="B H 面交叉极化 (±34° 占88%)")
     ax2.plot(th_rad, np.clip(Gh49_A, -30, 11), ":", color="#64748B", lw=1.7, label="A H 面 (无约束深凹陷)")
-    # 将标注框放在 152° 纯空白下象限，完全避免压线
-    ax2.annotate(f"法向提升 $+{delta_g0:.1f}$ dB\n(${g0_a_49:.1f} \\rightarrow +{ff49['G0_dBi']:.1f}$ dBi)",
-                 xy=(0.0, ff49["G0_dBi"] - 0.5), xytext=(np.deg2rad(154), 2.5),
+    ax2.annotate(f"法向共极化提升 $+{delta_g0:.1f}$ dB\n(${g0_a_49:.1f} \\rightarrow +{ff49['G0_dBi']:.1f}$ dBi)",
+                 xy=(0.0, ff49["G0_dBi"] - 0.5), xytext=(np.deg2rad(154), 3.0),
                  arrowprops=dict(arrowstyle="->", color=C_RED, lw=1.05, connectionstyle="arc3,rad=0.14"),
-                 fontsize=7.8, fontweight="bold", color=C_RED, ha="center",
+                 fontsize=7.5, fontweight="bold", color=C_RED, ha="center",
                  bbox=dict(boxstyle="square,pad=0.20", facecolor="white", edgecolor=C_RED, lw=0.75, alpha=0.96))
     ax2.set_rlim(-30, 10); ax2.set_rticks([-10, 0, 10]); ax2.set_rlabel_position(202)
     ax2.tick_params(labelsize=9.0); ax2.grid(True, ls=":", lw=0.75, color="#64748B", alpha=0.65)
@@ -755,20 +817,24 @@ def main():
         supp_v6 = json.load(f)
     with open(os.path.join(DATA_DIR, "v7_closedloop_results.json"), "r", encoding="utf-8") as f:
         v7 = json.load(f)
+    with open(os.path.join(DATA_DIR, "v8_core_audits.json"), "r", encoding="utf-8") as f:
+        v8_core = json.load(f)
+    with open(os.path.join(DATA_DIR, "v8_multiseed_10seeds.json"), "r", encoding="utf-8") as f:
+        v8_ms = json.load(f)
 
     ab_npz = np.load(os.path.join(DATA_DIR, "ablation_all_results.npz"))
     v7_npz = np.load(os.path.join(DATA_DIR, "v7_closedloop_results.npz"))
     ver_a = np.load(os.path.join(DESIGN_A_DIR, "final_fdtd_verification.npz"))
 
-    export_origin_csvs(summary, ab_npz, v7, v7_npz, ver_a)
+    export_origin_csvs(summary, ab_npz, v7, v7_npz, ver_a, v8_core, v8_ms)
     plot_fig1_geometry(v7_npz["x_opt_b"], v7_npz["x_opt_a"])
-    plot_fig2_cv_and_sensitivity(summary, v7)
+    plot_fig2_cv_and_sensitivity(summary, v8_core)
     plot_fig3_spectral_and_cokriging(ab_npz, supp_v6, v7)
-    plot_fig4_ablation_convergence(ab_npz, v7)
+    plot_fig4_ablation_convergence(ab_npz, v7, v8_ms)
     plot_fig5_s11_and_impedance(v7, v7_npz)
     plot_fig6_surface_currents_3panel(v7_npz)
-    plot_fig7_design_ab_patterns(v7, v7_npz, ver_a)
-    print("All 7 V7 publication-grade full-width figures (400 DPI) + Origin CSV exports generated cleanly!")
+    plot_fig7_design_ab_patterns(v7, v7_npz, ver_a, v8_core)
+    print("All 7 V8 publication-grade full-width figures (400 DPI) + Origin CSV exports generated cleanly!")
 
 
 if __name__ == "__main__":
