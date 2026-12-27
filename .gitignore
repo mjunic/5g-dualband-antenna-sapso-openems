@@ -1,0 +1,17 @@
+# Python artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+
+# Temporary openEMS runs & OS files
+openems_runs/
+*.log
+~$*.docx
+.DS_Store
+Thumbs.db
+
+# Keep manuscript files local (do not publish manuscript or paper generator to public GitHub)
+paper/
+code/build_docx_paper.py
