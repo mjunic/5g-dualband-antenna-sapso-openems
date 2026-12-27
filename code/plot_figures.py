@@ -238,8 +238,8 @@ def plot_fig1_geometry(x_opt, x_design_a):
     # Design A 虚线外框对比
     ax.add_patch(patches.Rectangle((-LpA / 2, -WpA / 2), LpA, WpA, facecolor="none",
                                    edgecolor="#94A3B8", ls="--", lw=1.15, zorder=3))
-    ax.text(0.0, -WpA / 2 - 1.5, f"Design A 包络 ($W_p={WpA:.2f}$, 面积缩减 18.8%)",
-            ha="center", va="top", fontsize=7.3, color="#475569", zorder=8)
+    ax.text(0.0, -WpA / 2 - 1.5, f"Design A 外接矩形 ($W_p={WpA:.2f}$, 外接面积缩减 18.8%)",
+            ha="center", va="top", fontsize=7.6, color="#475569", zorder=8)
 
     for x0, x1, y0, y1 in patch_rects:
         ax.add_patch(patches.Rectangle((x0, y0), x1 - x0, y1 - y0, facecolor="#EAB308", edgecolor="none", zorder=4))
@@ -295,12 +295,11 @@ def plot_fig1_geometry(x_opt, x_design_a):
     plt.close()
 
 
-def plot_fig2_cv_and_sensitivity(summary, df_lf):
-    """图2：双通道融合代理 5 折 CV 精度（含 5 种谱表征消融）+ 7 维 ARD 参数灵敏度"""
+def plot_fig2_cv_and_sensitivity(summary, df_lf, supp_v6):
+    """图2：双通道融合代理 5 折 CV 精度（含同口径纯匹配 J_S 五种表征公平消融）+ 7 维 ARD 参数灵敏度"""
     cv_hyb = summary["cv_hybrid_5fold"]
     cv_sc = summary["cv_scalar_5fold"]
-    cv_ps = summary["cv_cs_cost_5fold"]
-    hlo = summary["hf_loocv_cokriging"]
+    cv_js = supp_v6["unified_js_5fold_cv"]
 
     y_true = np.array(cv_hyb["y_true"])
     y_pred = np.array(cv_hyb["y_pred"])
@@ -308,11 +307,11 @@ def plot_fig2_cv_and_sensitivity(summary, df_lf):
     m_lhs = np.arange(len(y_true)) < 41
     m_inf = ~m_lhs
 
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10.8, 4.55))
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10.8, 4.60))
     style_origin_ax(ax1)
     style_origin_ax(ax2, minor_y=False)
 
-    # (a) 5-Fold CV 散点 + 内嵌 5 种代理表征 R^2 消融小柱图
+    # (a) 5-Fold CV 散点 + 内嵌统一纯匹配代价 J_S (12模态/32MC) 五种表征消融柱图
     lo = min(y_true.min(), y_pred.min()) - 4.0
     hi = max(y_true.max(), y_pred.max()) + 4.0
     xx = np.linspace(lo, hi, 100)
@@ -324,38 +323,41 @@ def plot_fig2_cv_and_sensitivity(summary, df_lf):
     ax1.errorbar(y_true[m_inf], y_pred[m_inf], yerr=y_std[m_inf] * 0.7, fmt="D", color=C_NAVY,
                  ecolor="#93C5FD", elinewidth=0.95, capsize=1.8, markersize=4.8, label="PS-GPR 闭环加点样本 (24组)")
 
-    ax1.text(0.04, 0.95,
-             f"双通道融合基代理 (Hybrid)\n$R^2 = {cv_hyb['r2']:.4f}$\n$\\mathrm{{RMSE}} = {cv_hyb['rmse']:.2f}$\n$\\mathrm{{MAE}} = {cv_hyb['mae']:.2f}$",
-             transform=ax1.transAxes, va="top", ha="left", fontsize=8.6,
-             bbox=dict(boxstyle="square,pad=0.32", facecolor="white", edgecolor="#475569", lw=0.85))
+    ax1.text(0.035, 0.955,
+             f"双通道融合基 (全目标 $J$ / 纯匹配 $J_S$)\n$R^2 = {cv_hyb['r2']:.4f}$ / ${cv_js['hybrid']['r2']:.4f}$\n"
+             f"$\\mathrm{{RMSE}} = {cv_hyb['rmse']:.2f}$ / ${cv_js['hybrid']['rmse']:.2f}$\n"
+             f"$\\mathrm{{MAE}} = {cv_hyb['mae']:.2f}$ / ${cv_js['hybrid']['mae_all']:.2f}$",
+             transform=ax1.transAxes, va="top", ha="left", fontsize=8.4,
+             bbox=dict(boxstyle="square,pad=0.30", facecolor="white", edgecolor="#475569", lw=0.85))
 
-    # 右下角小插图：5 种代理表征 5-Fold CV R^2 消融对比（移入纯空白右下角，零重叠）
-    ax_in = ax1.inset_axes([0.52, 0.11, 0.45, 0.34])
-    rep_names = ["复数谱", "功率谱", "对数谱", "标量", "融合基"]
+    # 右下角小插图：严格同口径纯匹配 J_S (统一 12 模态 / 32 MC) 5-Fold CV R^2 消融对比
+    ax_in = ax1.inset_axes([0.53, 0.08, 0.44, 0.34])
+    rep_names = ["对数谱", "复数谱", "功率谱", "标量", "融合基"]
     rep_vals = [
-        hlo["rep_ablation_complex_ri"]["r2"],
-        cv_ps["r2"],
-        hlo["rep_ablation_log_db"]["r2"],
-        cv_sc["r2"],
-        cv_hyb["r2"],
+        cv_js["log_db"]["r2"],
+        cv_js["complex_ri"]["r2"],
+        cv_js["power_spec"]["r2"],
+        cv_js["scalar"]["r2"],
+        cv_js["hybrid"]["r2"],
     ]
-    rep_cols = ["#94A3B8", C_TEAL, "#64748B", C_AMBER, C_NAVY]
-    bars_in = ax_in.bar(np.arange(len(rep_names)), rep_vals, color=rep_cols, width=0.62, edgecolor="#1E293B", lw=0.6)
-    ax_in.set_ylim(0.72, 0.90)
+    rep_cols = ["#64748B", "#94A3B8", C_TEAL, C_AMBER, C_NAVY]
+    bars_in = ax_in.bar(np.arange(len(rep_names)), rep_vals, color=rep_cols, width=0.62, edgecolor="#1E293B", lw=0.65)
+    ax_in.set_ylim(0.75, 0.91)
     ax_in.set_xticks(np.arange(len(rep_names)))
-    ax_in.set_xticklabels(rep_names, fontsize=6.8)
+    ax_in.set_xticklabels(rep_names, fontsize=7.0)
     ax_in.tick_params(axis="y", labelsize=6.8, direction="in")
-    ax_in.set_ylabel("$R^2$", fontsize=7.2, labelpad=1)
-    ax_in.set_title("表征消融 5 折 $R^2$", fontsize=7.6, fontweight="bold", pad=3)
+    ax_in.set_ylabel("$R^2$", fontsize=7.3, labelpad=1)
+    ax_in.set_title("同口径 $J_S$ 5 折 $R^2$ (12模态/32MC)", fontsize=7.2, fontweight="bold", pad=3,
+                    bbox=dict(boxstyle="square,pad=0.12", facecolor="white", edgecolor="none", alpha=0.92))
     ax_in.set_facecolor("#F8FAFC")
     for b, rv in zip(bars_in, rep_vals):
-        ax_in.text(b.get_x() + b.get_width() / 2, rv + 0.005, f"{rv:.3f}", ha="center", va="bottom", fontsize=6.2, fontweight="bold")
+        ax_in.text(b.get_x() + b.get_width() / 2, rv + 0.005, f"{rv:.3f}", ha="center", va="bottom", fontsize=6.6, fontweight="bold")
 
     ax1.set_xlim(lo, hi); ax1.set_ylim(lo, hi)
     ax1.set_xlabel("openEMS 全波仿真真实目标值 $J(\\mathbf{x})$")
     ax1.set_ylabel("代理模型 5 折交叉验证预测值 $\\hat{J}(\\mathbf{x})$")
-    ax1.set_title("(a) 代理模型 5 折交叉验证精度与表征消融", fontsize=10.5, fontweight="bold", pad=8)
-    ax1.legend(loc="upper left", bbox_to_anchor=(0.03, 0.72), fontsize=7.3, framealpha=0.95)
+    ax1.set_title("(a) 代理模型 5 折交叉验证与同口径 $J_S$ 表征消融", fontsize=10.4, fontweight="bold", pad=8)
+    ax1.legend(loc="upper left", bbox_to_anchor=(0.03, 0.70), fontsize=7.4, framealpha=0.95)
 
     # (b) 7 维 ARD 全局灵敏度水平条形图
     sens = summary["ard_sensitivity_pct"]
@@ -370,243 +372,266 @@ def plot_fig2_cv_and_sensitivity(summary, df_lf):
     y_pos = np.arange(len(names))
     bars = ax2.barh(y_pos, vals[::-1], color=bar_colors[::-1], height=0.58, edgecolor="#1E293B", lw=0.8)
     ax2.set_yticks(y_pos)
-    ax2.set_yticklabels(names[::-1], fontsize=9.3)
+    ax2.set_yticklabels(names[::-1], fontsize=9.6)
     for bar, v in zip(bars, vals[::-1]):
         ax2.text(v + 0.6, bar.get_y() + bar.get_height() / 2, f"{v:.1f}%", va="center", ha="left",
-                 fontsize=9.0, fontweight="bold" if v > 13.5 else "normal", color="#0F172A")
+                 fontsize=9.3, fontweight="bold" if v > 13.5 else "normal", color="#0F172A")
     top3_sum = sum(vals[:3])
-    ax2.text(0.96, 0.14, f"前三大主导参数\n($L_n, L_s, x_f$)\n累计权重 = {top3_sum:.1f}%\nPCA 能量保留 = {summary['pca_explained_var']*100:.2f}%",
-             transform=ax2.transAxes, ha="right", va="bottom", fontsize=8.3,
+    ax2.text(0.96, 0.14, f"前三大 ARD 权重\n($L_n, L_s, x_f$)\n累计 = {top3_sum:.1f}%\nPCA 解释方差 = {summary['pca_explained_var']*100:.2f}%",
+             transform=ax2.transAxes, ha="right", va="bottom", fontsize=8.5,
              bbox=dict(boxstyle="square,pad=0.35", facecolor="#F8FAFC", edgecolor=C_NAVY, lw=0.9))
     ax2.set_xlim(0, max(vals) * 1.24)
-    ax2.set_xlabel("功率反射谱 ARD 归一化灵敏度权重 / %")
-    ax2.set_title("(b) 7 维几何参数对双频反射谱的全局灵敏度", fontsize=10.5, fontweight="bold", pad=8)
+    ax2.set_xlabel("功率反射谱 ARD 归一化模型权重 / %")
+    ax2.set_title("(b) 7 维几何参数对双频反射谱的 ARD 模型权重", fontsize=10.4, fontweight="bold", pad=8)
 
     plt.tight_layout(w_pad=2.0)
     plt.savefig(os.path.join(FIGURES_DIR, "fig2_cv_and_sensitivity.png"), bbox_inches="tight")
     plt.close()
 
 
-def plot_fig3_spectral_and_cokriging(ab_npz, summary):
-    """图3：(a) PS-GPR 宽带 S11(f) 留出预测验证 + (b) 12 点高保真 PML_8 Co-Kriging 误差对比"""
+def plot_fig3_spectral_and_cokriging(ab_npz, summary, supp_v6):
+    """图3：(a) PS-GPR 宽带代表性中位误差样本预测验证 + (b) 局部 11 点与全 12 点/在线 8 点高保真校正误差对比"""
     f_sub = ab_npz["freq_sub_ghz"]
     S_lf = ab_npz["S_lf_re"] + 1j * ab_npz["S_lf_im"]
     S_true_db = 20.0 * np.log10(np.clip(np.abs(S_lf), 1e-4, 0.999999))
     S_pred_db = ab_npz["pred_cs_cv_sdb"]
     S_std_db = ab_npz["std_cs_cv_sdb"]
-    y_lf = ab_npz["y_lf"]
+    sdist = supp_v6["spectrum_rmse_dist"]
 
-    # 选一个处于双频深度匹配优解区的代表性留出样本（例如第 2 优 LF 样本）
-    order = np.argsort(y_lf)
-    pick_i = int(order[1])
-    rmse_pick = float(np.sqrt(np.mean((S_true_db[pick_i] - S_pred_db[pick_i]) ** 2)))
+    # 选取真正具有代表性的中位误差样本：加点优解区中位样本 #52 (0.75 dB) + 全库 65 例中位样本 #17 (1.81 dB)
+    idx_basin_med = 51   # #52
+    idx_all_med = sdist["median_sample_id"] - 1  # #17
+    rmse_bmed = float(np.sqrt(np.mean((S_true_db[idx_basin_med] - S_pred_db[idx_basin_med]) ** 2)))
+    rmse_amed = float(np.sqrt(np.mean((S_true_db[idx_all_med] - S_pred_db[idx_all_med]) ** 2)))
 
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10.8, 4.3))
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11.0, 4.45))
     style_origin_ax(ax1)
     style_origin_ax(ax2, minor_x=False)
 
-    # (a) PS-GPR 宽带留出预测
-    ax1.axvspan(*BAND1_RANGE, color=C_BAND1, alpha=0.68, label="5G n78 (3.40–3.60 GHz)")
-    ax1.axvspan(*BAND2_RANGE, color=C_BAND2, alpha=0.68, label="5G n79 (4.80–5.00 GHz)")
+    # (a) PS-GPR 宽带留出预测（优解区中位 #52 + 全库中位 #17，杜绝挑优样本偏差）
+    ax1.axvspan(*BAND1_RANGE, color=C_BAND1, alpha=0.62, label="n78 子段 (3.40–3.60 GHz)")
+    ax1.axvspan(*BAND2_RANGE, color=C_BAND2, alpha=0.62, label="n79 子段 (4.80–5.00 GHz)")
     ax1.axhline(-10.0, color="#334155", ls=":", lw=1.0)
-    ax1.plot(f_sub, S_true_db[pick_i], "-o", color=C_NAVY, lw=1.9, markersize=3.2,
-             markevery=5, markerfacecolor="white", markeredgewidth=1.0, label="openEMS 全波 FDTD 真实值")
-    ax1.plot(f_sub, S_pred_db[pick_i], "--", color=C_RED, lw=1.85, label="PS-GPR 5折留出预测均值")
-    ax1.fill_between(f_sub, S_pred_db[pick_i] - S_std_db[pick_i], S_pred_db[pick_i] + S_std_db[pick_i],
-                     color=C_RED, alpha=0.17, label="蒙特卡洛置信区间 ($\\pm 1\\sigma$)")
-    ax1.text(0.04, 0.08,
-             f"样本 #{pick_i+1} 留出 $\\mathrm{{RMSE}} = {rmse_pick:.2f}$ dB\n全库 5 折谱 $\\mathrm{{RMSE}} = {summary['cv_cs_spectrum_5fold']['rmse_db']:.2f}$ dB",
-             transform=ax1.transAxes, fontsize=8.5,
-             bbox=dict(boxstyle="square,pad=0.3", facecolor="white", edgecolor="#64748B", lw=0.8))
-    ax1.set_xlim(2.5, 6.0); ax1.set_ylim(-26, 1.5)
-    ax1.set_xlabel("频率 $f$ / GHz")
-    ax1.set_ylabel("反射系数 $S_{11}$ / dB")
-    ax1.set_title("(a) 功率反射谱代理 PS-GPR 宽带留出预测验证", fontsize=10.3, fontweight="bold", pad=8)
-    ax1.legend(loc="lower right", fontsize=7.6, framealpha=0.95)
+    ax1.plot(f_sub, S_true_db[idx_basin_med], "-o", color=C_NAVY, lw=1.9, markersize=3.2,
+             markevery=6, markerfacecolor="white", markeredgewidth=1.0, label=f"优解中位样本 #{idx_basin_med+1} 真值")
+    ax1.plot(f_sub, S_pred_db[idx_basin_med], "--", color=C_RED, lw=1.85, label=f"#{idx_basin_med+1} 预测 (RMSE={rmse_bmed:.2f} dB)")
+    ax1.fill_between(f_sub, S_pred_db[idx_basin_med] - S_std_db[idx_basin_med],
+                     S_pred_db[idx_basin_med] + S_std_db[idx_basin_med], color=C_RED, alpha=0.16)
+    ax1.plot(f_sub, S_true_db[idx_all_med], "-", color=C_TEAL, lw=1.45, alpha=0.90, label=f"全库中位样本 #{idx_all_med+1} 真值")
+    ax1.plot(f_sub, S_pred_db[idx_all_med], ":", color=C_AMBER, lw=1.75, label=f"#{idx_all_med+1} 预测 (RMSE={rmse_amed:.2f} dB)")
 
-    # (b) 11 个优解盆地高保真 PML_8 样本的 LOOCV 误差对比 (LF-only vs MF Co-Kriging)
+    ax1.text(0.03, 0.05,
+             f"65 例 5 折逐样本谱 RMSE 分布：\n"
+             f"全库中位 {sdist['median_db']:.2f} dB / P90 {sdist['p90_db']:.2f} dB\n"
+             f"加点区中位 0.80 dB / ±1σ 覆盖 {sdist['pointwise_1sigma_cov_pct']:.1f}%",
+             transform=ax1.transAxes, fontsize=7.9,
+             bbox=dict(boxstyle="square,pad=0.28", facecolor="white", edgecolor="#64748B", lw=0.8))
+    ax1.set_xlim(2.5, 6.0); ax1.set_ylim(-27.5, 1.5)
+    ax1.set_xlabel("频率 $f$ / GHz")
+    ax1.set_ylabel("反射系数 $s(f)$ / dB")
+    ax1.set_title("(a) PS-GPR 宽带 5 折留出预测（优解中位与全库中位样本）", fontsize=10.1, fontweight="bold", pad=8)
+    ax1.legend(loc="lower right", fontsize=7.1, framealpha=0.95)
+
+    # (b) 局部 11 点 (J<10) 高保真 LOOCV 三方对照（LF / 常数偏置 / AR1-GP），并透明披露全 12 点与在线 8 点误差
     hlo = summary["hf_loocv_cokriging"]
     yt = np.array(hlo["y_hf_true"])
     yl = np.array(hlo["y_hf_lf_pred"])
     ym = np.array(hlo["y_hf_mf_pred"])
-    # 展示 11 个优解盆地样本 (排除远端全局锚点 HF#4=+30.61 以清晰呈现精细区精度提升)
+    # 复算常数偏置 LOO 预测
+    ycb = np.array([yl[i] + float(np.mean(yt[np.arange(len(yt)) != i] - yl[np.arange(len(yt)) != i])) for i in range(len(yt))])
     idx_basin = [i for i in range(len(yt)) if yt[i] < 10.0]
     labels_x = [f"#{i+1}" for i in idx_basin]
     xp = np.arange(len(idx_basin))
-    mae_lf = float(np.mean(np.abs(yl[idx_basin] - yt[idx_basin])))
-    mae_mf = float(np.mean(np.abs(ym[idx_basin] - yt[idx_basin])))
-    rmse_lf = float(np.sqrt(np.mean((yl[idx_basin] - yt[idx_basin]) ** 2)))
-    rmse_mf = float(np.sqrt(np.mean((ym[idx_basin] - yt[idx_basin]) ** 2)))
 
-    ax2.plot(xp, yt[idx_basin], "-o", color="#0F172A", lw=2.1, markersize=5.8, label="高保真 PML_8 真实值", zorder=5)
-    ax2.plot(xp, yl[idx_basin], "--s", color=C_AMBER, lw=1.65, markersize=4.8, markerfacecolor="white",
-             markeredgewidth=1.2, label=f"纯低保真代理预测 (MAE={mae_lf:.2f})", zorder=4)
-    ax2.plot(xp, ym[idx_basin], "-^", color=C_RED, lw=1.85, markersize=5.4,
-             label=f"MF-PS-GPR Co-Kriging (MAE={mae_mf:.2f})", zorder=6)
+    lc = supp_v6["hf_loocv_complete"]
+    onl = supp_v6["hf_online_forward"]
 
-    # 高亮第 3–4 轮收敛段 (#9-#12) 极高精度区（放置在零重叠空白处）
-    ax2.axvspan(6.6, 10.4, color="#ECFDF5", alpha=0.75, zorder=1)
-    ax2.text(8.5, -2.5, "精修收敛段 (#9–#12)\n预测误差 $\\leq 0.43$", ha="center", va="center",
-             fontsize=7.9, fontweight="bold", color=C_TEAL,
-             bbox=dict(boxstyle="square,pad=0.22", facecolor="white", edgecolor=C_TEAL, lw=0.75))
+    ax2.plot(xp, yt[idx_basin], "-o", color="#0F172A", lw=2.1, markersize=5.6, label="中网格 PML_8 真实值", zorder=6)
+    ax2.plot(xp, yl[idx_basin], "--s", color=C_AMBER, lw=1.55, markersize=4.5, markerfacecolor="white",
+             markeredgewidth=1.15, label=f"仅 LF 预测 (11点 MAE={lc['local11_lf_only']['mae']:.2f})", zorder=4)
+    ax2.plot(xp, ycb[idx_basin], ":d", color=C_TEAL, lw=1.65, markersize=4.6,
+             label=f"常数偏置 LOO (MAE={lc['local11_const_bias']['mae']:.2f})", zorder=5)
+    ax2.plot(xp, ym[idx_basin], "-^", color=C_RED, lw=1.85, markersize=5.3,
+             label=f"AR1 残差 GP (MAE={lc['local11_mf_ar1']['mae']:.2f})", zorder=7)
 
-    ax2.text(0.03, 0.96,
-             f"优解盆地 11 点 HF LOOCV：\nMAE: {mae_lf:.2f} $\\rightarrow$ {mae_mf:.2f} ($-{(1-mae_mf/mae_lf)*100:.1f}$%)\nRMSE: {rmse_lf:.2f} $\\rightarrow$ {rmse_mf:.2f} ($-{(1-rmse_mf/rmse_lf)*100:.1f}$%)",
-             transform=ax2.transAxes, va="top", ha="left", fontsize=8.0,
-             bbox=dict(boxstyle="square,pad=0.28", facecolor="white", edgecolor=C_NAVY, lw=0.85))
+    ax2.axvspan(6.6, 10.4, color="#ECFDF5", alpha=0.72, zorder=1)
+    ax2.text(8.5, -2.3, "第 3–4 轮 (#9–#12)\nLOOCV 误差 $\\leq 0.43$", ha="center", va="center",
+             fontsize=7.8, fontweight="bold", color=C_TEAL,
+             bbox=dict(boxstyle="square,pad=0.20", facecolor="white", edgecolor=C_TEAL, lw=0.75))
+
+    ax2.text(0.025, 0.965,
+             f"MAE 对比 (LF / 常数偏置 / AR1-GP):\n"
+             f"· 局部11点($J<10$): {lc['local11_lf_only']['mae']:.2f} / {lc['local11_const_bias']['mae']:.2f} / {lc['local11_mf_ar1']['mae']:.2f}\n"
+             f"· 全12点(含#4): {lc['all12_lf_only']['mae']:.2f} / {lc['all12_const_bias']['mae']:.2f} / {lc['all12_mf_ar1']['mae']:.2f}\n"
+             f"· 在线8点前向: {onl['lf_only']['mae']:.2f} / {onl['const_bias']['mae']:.2f} / {onl['mf_ar1_gp']['mae']:.2f}",
+             transform=ax2.transAxes, va="top", ha="left", fontsize=7.6,
+             bbox=dict(boxstyle="square,pad=0.26", facecolor="white", edgecolor=C_NAVY, lw=0.85))
     ax2.set_xticks(xp)
     ax2.set_xticklabels(labels_x, fontsize=8.8)
-    ax2.set_ylim(-8.5, 5.8)
-    ax2.set_xlabel("高保真 PML_8 盆地标定样本编号 (不含全局锚点 #4)")
-    ax2.set_ylabel("高保真目标函数值 $J_{\\mathrm{HF}}(\\mathbf{x})$")
-    ax2.set_title("(b) 高保真 PML_8 盆地 LOOCV：Co-Kriging 误差削减", fontsize=10.3, fontweight="bold", pad=8)
-    ax2.legend(loc="upper right", fontsize=7.5, framealpha=0.96)
+    ax2.set_ylim(-8.6, 7.6)
+    ax2.set_xlabel("中网格 PML_8 局部子集样本编号 ($J<10$，不含远端锚点 #4)")
+    ax2.set_ylabel("中网格目标函数值 $J_{\\mathrm{MF}}(\\mathbf{x})$")
+    ax2.set_title("(b) 中网格 PML_8 局部留一交叉验证与在线前向误差对比", fontsize=10.1, fontweight="bold", pad=8)
+    ax2.legend(loc="upper right", fontsize=7.1, framealpha=0.96)
 
     plt.tight_layout(w_pad=1.8)
     plt.savefig(os.path.join(FIGURES_DIR, "fig3_surrogate_s11_validation.png"), bbox_inches="tight")
     plt.close()
 
 
-def plot_fig4_ablation_convergence(summary, ab_npz):
-    """图4：四组递进受控消融收敛曲线 + 高保真 PML_8 公平冠军柱状对比"""
+def plot_fig4_ablation_convergence(summary, ab_npz, supp_v6):
+    """图4：(a) 递进对照与同预算 +8 HF 收敛轨迹 + (b) 全部 6 组冻结冠军在中网格与独立精网格 PML_8 的跨保真度对比"""
     c_dpso = ab_npz["dpso_costs"]
     c_sc = ab_npz["scalar_costs"]
     c_ps = ab_npz["cs_costs"]
-    c_hf = ab_npz["mf_hf_costs"]
+    c_hf_ar1 = ab_npz["mf_hf_costs"]
+    c_hf_tr = np.array(supp_v6["same_budget_hf_controls"]["tr_random"]["y_hf"])
+    c_hf_cb = np.array(supp_v6["same_budget_hf_controls"]["mf_const_bias"]["y_hf"])
 
     b_dpso = np.minimum.accumulate(c_dpso)
     b_sc = np.minimum.accumulate(c_sc)
     b_ps = np.minimum.accumulate(c_ps)
-    b_hf = np.minimum.accumulate(c_hf)
+    b_ar1 = np.minimum.accumulate(c_hf_ar1)
+    b_tr = np.minimum.accumulate(c_hf_tr)
+    b_cb = np.minimum.accumulate(c_hf_cb)
 
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11.2, 4.55), gridspec_kw={"width_ratios": [1.38, 1.0]})
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11.4, 4.65), gridspec_kw={"width_ratios": [1.22, 1.16]})
     style_origin_ax(ax1)
     style_origin_ax(ax2, minor_x=False)
 
-    # (a) 四组收敛轨迹 (LF: 1..65, 阶段 III MF Co-Kriging HF: 66..77)
+    # (a) 收敛轨迹：区分独立 40 LF 直接 PSO 与共享 41 LHS 的代理算法，及阶段 III 三组同预算 +8 HF 对照
     ax1.axvspan(1, 41, color="#F8FAFC", alpha=0.95)
     ax1.axvspan(41, 65, color="#EFF6FF", alpha=0.65)
     ax1.axvspan(65, 78, color="#FEF2F2", alpha=0.58)
     ax1.axvline(41, color=C_NAVY, ls="--", lw=1.0, alpha=0.7)
     ax1.axvline(65, color=C_RED, ls="--", lw=1.1, alpha=0.8)
 
-    ax1.text(21, 56.5, "阶段 I\n共享 LHS (1–41)", ha="center", va="top", fontsize=7.9, color="#475569", fontweight="bold")
-    ax1.text(53, 56.5, "阶段 II\nLF 闭环加点 (42–65)", ha="center", va="top", fontsize=7.9, color=C_NAVY, fontweight="bold")
-    ax1.text(71.5, 56.5, "阶段 III\nHF Co-Kriging", ha="center", va="top", fontsize=7.7, color=C_RED, fontweight="bold")
+    ax1.text(21, 56.8, "阶段 I\nLHS 初始库 (1–41)", ha="center", va="top", fontsize=7.8, color="#475569", fontweight="bold")
+    ax1.text(53, 56.8, "阶段 II\nLF 加点 (42–65)", ha="center", va="top", fontsize=7.8, color=C_NAVY, fontweight="bold")
+    ax1.text(71.5, 56.8, "阶段 III\n同预算+8 HF", ha="center", va="top", fontsize=7.6, color=C_RED, fontweight="bold")
 
-    ax1.plot(np.arange(1, len(b_dpso) + 1), b_dpso, "-s", color=C_AMBER, lw=1.8, markersize=4.0, markevery=5,
-             markerfacecolor="white", markeredgewidth=1.15, label=f"直接 PSO (40 LF, 最优 {b_dpso[-1]:.2f})")
-    ax1.plot(np.arange(1, len(b_sc) + 1), b_sc, "--^", color=C_TEAL, lw=1.9, markersize=4.3, markevery=5,
-             label=f"Scalar-GPR-SA-PSO (65 LF, 最优 {b_sc[-1]:.2f})")
-    ax1.plot(np.arange(1, len(b_ps) + 1), b_ps, "-o", color=C_NAVY, lw=2.15, markersize=4.3, markevery=5,
-             label=f"PS-GPR-SA-PSO (65 LF, 最优 {b_ps[-1]:.2f})")
+    ax1.plot(np.arange(1, len(b_dpso) + 1), b_dpso, "-s", color=C_AMBER, lw=1.75, markersize=3.8, markevery=5,
+             markerfacecolor="white", markeredgewidth=1.1, label=f"直接 PSO (独立40 LF: {b_dpso[-1]:.2f})")
+    ax1.plot(np.arange(1, len(b_sc) + 1), b_sc, "--^", color=C_TEAL, lw=1.85, markersize=4.1, markevery=5,
+             label=f"Scalar-GPR (65 LF: {b_sc[-1]:.2f})")
+    ax1.plot(np.arange(1, len(b_ps) + 1), b_ps, "-o", color=C_NAVY, lw=2.05, markersize=4.1, markevery=5,
+             label=f"PS-GPR (65 LF: {b_ps[-1]:.2f})")
 
-    # 阶段 III：12 次高保真 PML_8 Co-Kriging 轨迹 (x=66..77)
-    x_hf_ax = np.arange(66, 66 + len(b_hf))
-    ax1.plot(x_hf_ax, b_hf, "-D", color=C_RED, lw=2.3, markersize=4.8,
-             label=f"MF-PS-GPR (PML_8 精修, 最优 {b_hf[-1]:.2f})", zorder=6)
-    ax1.scatter([66 + int(np.argmin(c_hf))], [float(np.min(c_hf))], s=90, marker="*",
-                color="#DC2626", edgecolor="#450A0A", lw=0.7, zorder=7)
-    ax1.annotate(f"PML_8 全局最优\n$J_{{\\mathrm{{HF}}}} = {np.min(c_hf):.2f}$",
-                 xy=(66 + int(np.argmin(c_hf)), float(np.min(c_hf))), xytext=(56, -15.5),
-                 arrowprops=dict(arrowstyle="->", color=C_RED, lw=1.1),
-                 fontsize=8.2, fontweight="bold", color=C_RED, ha="center",
-                 bbox=dict(boxstyle="square,pad=0.22", facecolor="white", edgecolor=C_RED, lw=0.8))
+    x_hf_ax = np.arange(66, 66 + len(b_ar1))
+    ax1.plot(x_hf_ax, b_tr, ":v", color="#64748B", lw=1.7, markersize=4.0, markevery=2,
+             label=f"TR-Random (+12 HF: {b_tr[-1]:.2f})", zorder=5)
+    ax1.plot(x_hf_ax, b_cb, "-.p", color=C_PURPLE, lw=1.8, markersize=4.2, markevery=2,
+             label=f"MF-ConstBias (+12 HF: {b_cb[-1]:.2f})", zorder=6)
+    ax1.plot(x_hf_ax, b_ar1, "-D", color=C_RED, lw=2.2, markersize=4.4, markevery=2,
+             label=f"MF-AR1-GP (+12 HF: {b_ar1[-1]:.2f})", zorder=7)
 
     ax1.set_xlim(1, 78.5)
-    ax1.set_ylim(-19.5, 59.5)
-    ax1.set_xlabel("全波电磁仿真累计调用次数 (1–65: LF MUR；66–77: HF PML_8)")
-    ax1.set_ylabel("复合目标函数最优值 $J(\\mathbf{x})$ (越小越优)")
-    ax1.set_title("(a) 四组递进受控消融收敛轨迹对比", fontsize=10.5, fontweight="bold", pad=8)
-    ax1.legend(loc="center left", bbox_to_anchor=(0.015, 0.54), fontsize=7.5, framealpha=0.96)
+    ax1.set_ylim(-14.5, 59.5)
+    ax1.set_xlabel("累计全波仿真次数 (1–65: 粗 MUR；66–77: 中网格 PML_8)")
+    ax1.set_ylabel("各阶段累计最优代价 $J$ (越小越优)")
+    ax1.set_title("(a) 单保真与同预算多保真 (+8 HF) 搜索收敛轨迹", fontsize=10.3, fontweight="bold", pad=8)
+    ax1.legend(loc="center left", bbox_to_anchor=(0.015, 0.56), fontsize=7.1, framealpha=0.96)
 
-    # (b) 四组冠军在粗网格 LF vs. 统一高保真 PML_8 下的公平对比柱状图
+    # (b) 全部 6 组冻结冠军：中网格 PML_8 (搜索层) vs. 统一精网格 PML_8 (~284k 独立终验层)
     ch = summary["ablation_champions"]
-    m_keys = ["direct_pso", "scalar_gpr_sapso", "cs_gpr_sapso", "mf_cs_gpr_sapso"]
-    m_labels = ["直接 PSO\n(40 LF)", "Scalar-GPR\n(65 LF)", "PS-GPR\n(65 LF)", "MF-PS-GPR\n(65LF+12HF)"]
-    lf_vals = [ch[k]["lf_best_cost"] for k in m_keys]
-    hf_vals = [ch[k]["hf_pml8_cost"] for k in m_keys]
+    fin = supp_v6["unified_fine_pml8_champions"]
+    m_order = [
+        ("direct_pso",         "直接PSO\n(40 LF)",      ch["direct_pso"]["hf_pml8_cost"],       fin["direct_pso"]["cost"]),
+        ("scalar_gpr_sapso",   "Scalar\n(65 LF)",       ch["scalar_gpr_sapso"]["hf_pml8_cost"], fin["scalar_gpr_sapso"]["cost"]),
+        ("ps_gpr_sapso",       "PS-GPR\n(65 LF)",       ch["cs_gpr_sapso"]["hf_pml8_cost"],     fin["ps_gpr_sapso"]["cost"]),
+        ("tr_random_12hf",     "TR随机\n(+12HF)",       supp_v6["same_budget_hf_controls"]["tr_random"]["best_mf_cost"], fin["tr_random_12hf"]["cost"]),
+        ("mf_const_bias_12hf", "常数偏置\n(+12HF)",     supp_v6["same_budget_hf_controls"]["mf_const_bias"]["best_mf_cost"], fin["mf_const_bias_12hf"]["cost"]),
+        ("mf_ar1_gp_12hf",     "AR1-GP\n(+12HF)",       ch["mf_cs_gpr_sapso"]["hf_pml8_cost"],  fin["mf_ar1_gp_12hf"]["cost"]),
+    ]
+    labels_b = [m[1] for m in m_order]
+    med_vals = [m[2] for m in m_order]
+    fin_vals = [m[3] for m in m_order]
 
-    x_b = np.arange(len(m_keys))
-    w = 0.34
-    b1 = ax2.bar(x_b - w / 2, lf_vals, width=w, color="#94A3B8", edgecolor="#1E293B", lw=0.8, label="低保真 MUR 评估值")
-    b2 = ax2.bar(x_b + w / 2, hf_vals, width=w, color=[C_AMBER, C_TEAL, C_NAVY, C_RED],
-                 edgecolor="#1E293B", lw=0.9, label="统一高保真 PML_8 终验值")
+    x_b = np.arange(len(m_order))
+    w = 0.36
+    b1 = ax2.bar(x_b - w / 2, med_vals, width=w, color="#94A3B8", edgecolor="#1E293B", lw=0.8, label="中网格 PML_8 (搜索校准层 ~188k)")
+    b2 = ax2.bar(x_b + w / 2, fin_vals, width=w, color=[C_AMBER, C_TEAL, C_NAVY, "#64748B", C_PURPLE, C_RED],
+                 edgecolor="#1E293B", lw=0.9, label="独立精网格 PML_8 终验 (~284k)")
     ax2.axhline(0.0, color="#0F172A", lw=1.0)
-    for bar, v in zip(b1, lf_vals):
-        off = 0.6 if v >= 0 else -1.5
+    for bar, v in zip(b1, med_vals):
+        off = 0.55 if v >= 0 else -0.65
         ax2.text(bar.get_x() + bar.get_width() / 2, v + off, f"{v:.2f}", ha="center", va="bottom" if v >= 0 else "top",
-                 fontsize=7.6, color="#334155")
-    for bar, v in zip(b2, hf_vals):
-        off = 0.6 if v >= 0 else -1.5
+                 fontsize=7.0, color="#334155")
+    for bar, v in zip(b2, fin_vals):
+        off = 0.55 if v >= 0 else -0.65
         ax2.text(bar.get_x() + bar.get_width() / 2, v + off, f"{v:.2f}", ha="center", va="bottom" if v >= 0 else "top",
-                 fontsize=8.2, fontweight="bold", color="#0F172A")
+                 fontsize=7.3, fontweight="bold", color="#0F172A")
 
-    ax2.annotate("Co-Kriging 消除\n粗细频偏 (-3.28)", xy=(3 + w / 2, hf_vals[3] - 3.3), xytext=(1.65, -14.2),
-                 arrowprops=dict(arrowstyle="->", color=C_RED, lw=1.05, connectionstyle="arc3,rad=0.10"),
-                 fontsize=7.7, fontweight="bold", color=C_RED, ha="center",
-                 bbox=dict(boxstyle="square,pad=0.22", facecolor="white", edgecolor=C_RED, lw=0.75))
+    ax2.annotate("精网格跨层鲁棒最优\n($J_{\\mathrm{fine}}=-5.10$)", xy=(2 + w / 2, fin_vals[2] - 1.9), xytext=(1.65, -13.0),
+                 arrowprops=dict(arrowstyle="->", color=C_NAVY, lw=1.0, connectionstyle="arc3,rad=0.10"),
+                 fontsize=7.4, fontweight="bold", color=C_NAVY, ha="center",
+                 bbox=dict(boxstyle="square,pad=0.20", facecolor="white", edgecolor=C_NAVY, lw=0.75))
+    ax2.annotate("中保真过拟合揭示\n(AR1 优于常数偏置 1.97)", xy=(5 + w / 2, fin_vals[5] - 1.9), xytext=(4.35, -13.0),
+                 arrowprops=dict(arrowstyle="->", color=C_RED, lw=1.0, connectionstyle="arc3,rad=-0.10"),
+                 fontsize=7.2, fontweight="bold", color=C_RED, ha="center",
+                 bbox=dict(boxstyle="square,pad=0.20", facecolor="white", edgecolor=C_RED, lw=0.75))
 
     ax2.set_xticks(x_b)
-    ax2.set_xticklabels(m_labels, fontsize=8.4)
-    ax2.set_ylim(-17.2, 20.5)
-    ax2.set_ylabel("冠军解目标函数值 $J$ (越小越优)")
-    ax2.set_title("(b) 四组冠军在高保真 PML_8 下的公平终验对比", fontsize=10.5, fontweight="bold", pad=8)
-    ax2.legend(loc="upper right", fontsize=7.8, framealpha=0.96)
+    ax2.set_xticklabels(labels_b, fontsize=7.9)
+    ax2.set_ylim(-16.0, 21.0)
+    ax2.set_ylabel("冻结冠军目标函数值 $J$ (越小越优)")
+    ax2.set_title("(b) 6 组冻结冠军：中网格校准层 vs. 独立精网格终验", fontsize=10.3, fontweight="bold", pad=8)
+    ax2.legend(loc="upper right", fontsize=7.4, framealpha=0.96)
 
-    plt.tight_layout(w_pad=1.8)
+    plt.tight_layout(w_pad=1.6)
     plt.savefig(os.path.join(FIGURES_DIR, "fig4_convergence_comparison.png"), bbox_inches="tight")
     plt.close()
 
 
-def plot_fig5_s11_and_impedance(ver_b, metrics_b):
-    """图5：Design B 优化前后 S11 三层级网格收敛验证 + 输入阻抗 / VSWR"""
+def plot_fig5_s11_and_impedance(ver_b, metrics_b, supp_v6, supp_npz):
+    """图5：Design B 优化前后 S11（含固定 PML_8/域/判据三档纯网格加密收敛）+ 输入阻抗 / VSWR"""
     f = ver_b["freq_ghz"]
     s_init = ver_b["s11_init_db"]
-    s_coarse = ver_b["s11_opt_coarse_db"]
-    s_med = ver_b["s11_opt_med_db"]
-    s_fine = ver_b["s11_opt_db"]
+    s_fine_284 = ver_b["s11_opt_db"]
+    s_mc_c = supp_npz["mesh_s11_pml8_fixed_coarse"]
+    s_mc_f = supp_npz["mesh_s11_pml8_fixed_fine"]
+    s_mc_u = supp_npz["mesh_s11_pml8_fixed_ultra"]
+    mc_fix = supp_v6["fixed_pml8_pure_mesh_refinement"]
     z_re = ver_b["zin_opt_re"]
     z_im = ver_b["zin_opt_im"]
     vswr = ver_b["vswr_opt"]
-    mc = metrics_b["mesh_convergence"]
     opt_f = metrics_b["opt_fine"]
 
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11.0, 4.45))
     style_origin_ax(ax1)
     style_origin_ax(ax2)
 
-    ax1.axvspan(*BAND1_RANGE, color=C_BAND1, alpha=0.72, label="5G n78 (3.40–3.60 GHz)")
-    ax1.axvspan(*BAND2_RANGE, color=C_BAND2, alpha=0.72, label="5G n79 (4.80–5.00 GHz)")
+    ax1.axvspan(*BAND1_RANGE, color=C_BAND1, alpha=0.70, label="n78 子段 (3.40–3.60 GHz)")
+    ax1.axvspan(*BAND2_RANGE, color=C_BAND2, alpha=0.70, label="n79 子段 (4.80–5.00 GHz)")
     ax1.axhline(-10.0, color="#1E293B", ls=":", lw=1.05)
     ax1.axhline(-6.0, color="#64748B", ls=":", lw=0.85, alpha=0.85)
     ax1.text(2.55, -9.1, "$-10$ dB", fontsize=8.0, color="#1E293B")
     ax1.text(2.55, -5.1, "$-6$ dB", fontsize=7.8, color="#475569")
 
-    ax1.plot(f, s_init, "--", color=C_SLATE, lw=1.45, label="初始经验设计 (精网格 PML_8)")
-    ax1.plot(f, s_coarse, "-.", color=C_AMBER, lw=1.55,
-             label=f"最优-粗网格 MUR ({mc['coarse_mur']['n_cells']/1e4:.1f}万)")
-    ax1.plot(f, s_med, "--", color=C_TEAL, lw=1.65,
-             label=f"最优-中网格 PML_8 ({mc['medium_pml8']['n_cells']/1e4:.1f}万)")
-    ax1.plot(f, s_fine, "-", color=C_NAVY, lw=2.25,
-             label=f"最优-精网格 PML_8 ({mc['fine_pml8']['n_cells']/1e4:.1f}万)")
+    ax1.plot(f, s_init, "--", color=C_SLATE, lw=1.4, label="经验初始设计 (精网格 PML_8)")
+    ax1.plot(f, s_mc_c, "-.", color=C_AMBER, lw=1.55,
+             label=f"固定PML_8 粗 ({mc_fix['pml8_fixed_coarse']['n_cells']/1e4:.1f}万, 5e-5)")
+    ax1.plot(f, s_fine_284, "-", color=C_NAVY, lw=2.2,
+             label=f"标准精网格 PML_8 ({metrics_b['opt_fine']['n_cells']/1e4:.1f}万, 5e-5)")
+    ax1.plot(f, s_mc_u, ":", color=C_RED, lw=1.85,
+             label=f"固定PML_8 超精 ({mc_fix['pml8_fixed_ultra']['n_cells']/1e4:.1f}万, 5e-5)")
 
     ax1.annotate(f"$f_1={opt_f['f1_res']:.2f}$ GHz\n({opt_f['s11_f1_dip']:.2f} dB)",
-                 xy=(opt_f["f1_res"], opt_f["s11_f1_dip"]), xytext=(3.95, -22.5),
+                 xy=(opt_f["f1_res"], opt_f["s11_f1_dip"]), xytext=(3.92, -22.2),
                  arrowprops=dict(arrowstyle="->", color=C_NAVY, lw=0.95),
                  fontsize=8.0, color=C_NAVY, fontweight="bold", ha="left",
                  bbox=dict(boxstyle="square,pad=0.2", facecolor="white", edgecolor=C_NAVY, lw=0.7, alpha=0.94))
     ax1.annotate(f"$f_2={opt_f['f2_res']:.2f}$ GHz\n({opt_f['s11_f2_dip']:.2f} dB)",
-                 xy=(opt_f["f2_res"], opt_f["s11_f2_dip"]), xytext=(4.20, -32.2),
+                 xy=(opt_f["f2_res"], opt_f["s11_f2_dip"]), xytext=(5.53, -27.5),
                  arrowprops=dict(arrowstyle="->", color=C_NAVY, lw=0.95),
                  fontsize=8.0, color=C_NAVY, fontweight="bold", ha="center",
-                 bbox=dict(boxstyle="square,pad=0.2", facecolor="white", edgecolor=C_NAVY, lw=0.7, alpha=0.94))
+                 bbox=dict(boxstyle="square,pad=0.2", facecolor="white", edgecolor=C_NAVY, lw=0.7, alpha=0.95))
 
     ax1.set_xlim(2.5, 6.0); ax1.set_ylim(-38, 1.5)
     ax1.set_xlabel("频率 $f$ / GHz")
-    ax1.set_ylabel("反射系数 $S_{11}$ / dB")
-    ax1.set_title("(a) Design B 优化前后 $S_{11}$ 与三层级网格收敛验证", fontsize=10.4, fontweight="bold", pad=8)
-    ax1.legend(loc="lower left", fontsize=7.4, framealpha=0.96)
+    ax1.set_ylabel("反射系数 $s(f)$ / dB")
+    ax1.set_title("(a) Design B 优化前后 $S_{11}$ 与固定 PML_8 纯网格加密收敛", fontsize=10.2, fontweight="bold", pad=8)
+    ax1.legend(loc="lower left", fontsize=7.0, framealpha=0.96)
 
     # (b) 输入阻抗与 VSWR
     ax2.axvspan(*BAND1_RANGE, color=C_BAND1, alpha=0.60)
@@ -629,7 +654,7 @@ def plot_fig5_s11_and_impedance(ver_b, metrics_b):
     ax2_r.axhline(2.0, color=C_RED, ls=":", lw=0.95, alpha=0.75)
     ax2_r.set_ylim(1.0, 8.0)
     ax2_r.set_ylabel("电压驻波比 VSWR", color=C_RED)
-    ax2.set_title("(b) Design B 最优天线输入阻抗与驻波比特性 (精网格 PML_8)", fontsize=10.4, fontweight="bold", pad=8)
+    ax2.set_title("(b) Design B 最优天线输入阻抗与驻波比特性 (精网格 PML_8)", fontsize=10.2, fontweight="bold", pad=8)
     ax2.legend(handles=[l1, l2, l3], loc="upper right", fontsize=7.9, framealpha=0.96)
 
     plt.tight_layout(w_pad=2.0)
@@ -693,7 +718,7 @@ def plot_fig6_surface_currents(ver_b, x_opt):
         ax.set_title(title, fontsize=10.0, fontweight="bold", pad=8)
         cb = fig.colorbar(pcm, ax=ax, fraction=0.046, pad=0.04)
         cb.ax.tick_params(labelsize=8.6, direction="in")
-        cb.set_label("归一化表面电流密度 $|\\mathbf{J}|$", fontsize=9.0)
+        cb.set_label("单频独立 98.5% 分位归一化 $|\\mathbf{J}|$", fontsize=8.8)
 
     plt.tight_layout(w_pad=2.2)
     plt.savefig(os.path.join(FIGURES_DIR, "fig6_surface_current_modes.png"), bbox_inches="tight")
@@ -769,7 +794,7 @@ def plot_fig7_design_ab_patterns(ver_b, ver_a, metrics_b):
     ax2 = fig.add_subplot(gs[0, 1], projection="polar")
     ax2.set_theta_zero_location("N"); ax2.set_theta_direction(-1)
     ax2.plot(theta_rad, np.clip(Ge49, -25, 11), "-", color=C_NAVY, lw=2.0, label="Design B E 面")
-    ax2.plot(theta_rad, np.clip(Gh49, -25, 11), "--", color=C_RED, lw=2.05, label="Design B H 面 (法向零陷填平)")
+    ax2.plot(theta_rad, np.clip(Gh49, -25, 11), "--", color=C_RED, lw=2.05, label="Design B H 面 (法向凹陷减轻)")
     ax2.plot(theta_rad, np.clip(Gh49_A, -25, 11), ":", color="#64748B", lw=1.65, label="Design A H 面 (无约束深零陷)")
     # 标注法向增益提升 +10.2 dB（将径向刻度移至 220° 空白侧，标注放于右下空白象限，零重叠）
     ax2.annotate(f"法向提升 $+{delta_g0:.1f}$ dB\n(${g0_a_49:.1f} \\rightarrow +{ff49['G0_broadside_dBi']:.1f}$ dBi)",
@@ -801,22 +826,36 @@ def main():
         summary = json.load(f)
     with open(os.path.join(DATA_DIR, "design_b_metrics.json"), "r", encoding="utf-8") as f:
         metrics_b = json.load(f)
+    with open(os.path.join(DATA_DIR, "rigorous_supplements_v6.json"), "r", encoding="utf-8") as f:
+        supp_v6 = json.load(f)
 
     df_lf = pd.read_csv(os.path.join(DATA_DIR, "design_b_mf_dataset.csv"))
     ab_npz = np.load(os.path.join(DATA_DIR, "ablation_all_results.npz"))
+    supp_npz = np.load(os.path.join(DATA_DIR, "rigorous_supplements_v6.npz"))
     ver_b = np.load(os.path.join(DATA_DIR, "design_b_verification.npz"))
     ver_a = np.load(os.path.join(DESIGN_A_DIR, "final_fdtd_verification.npz"))
 
     export_origin_csvs(summary, ab_npz, ver_b, ver_a)
+    # 同步导出 V6 补充精网格终验与固定 PML_8 网格加密 CSV
+    pd.DataFrame([
+        {"Method": k, **{m: v for m, v in d.items() if not isinstance(v, list)}}
+        for k, d in supp_v6["unified_fine_pml8_champions"].items()
+    ]).to_csv(os.path.join(ORIGIN_DIR, "fig4b_unified_fine_pml8_champions.csv"), index=False, encoding="utf-8-sig")
+    pd.DataFrame({
+        "Freq_GHz": supp_npz["freq_ghz"],
+        "FixedPML8_Coarse_215k_dB": supp_npz["mesh_s11_pml8_fixed_coarse"],
+        "FixedPML8_Fine_348k_dB": supp_npz["mesh_s11_pml8_fixed_fine"],
+        "FixedPML8_Ultra_497k_dB": supp_npz["mesh_s11_pml8_fixed_ultra"],
+    }).to_csv(os.path.join(ORIGIN_DIR, "fig5a_fixed_pml8_mesh_refinement.csv"), index=False, encoding="utf-8-sig")
 
     plot_fig1_geometry(ver_b["x_opt"], ver_a["x_opt"])
-    plot_fig2_cv_and_sensitivity(summary, df_lf)
-    plot_fig3_spectral_and_cokriging(ab_npz, summary)
-    plot_fig4_ablation_convergence(summary, ab_npz)
-    plot_fig5_s11_and_impedance(ver_b, metrics_b)
+    plot_fig2_cv_and_sensitivity(summary, df_lf, supp_v6)
+    plot_fig3_spectral_and_cokriging(ab_npz, summary, supp_v6)
+    plot_fig4_ablation_convergence(summary, ab_npz, supp_v6)
+    plot_fig5_s11_and_impedance(ver_b, metrics_b, supp_v6, supp_npz)
     plot_fig6_surface_currents(ver_b, ver_b["x_opt"])
     plot_fig7_design_ab_patterns(ver_b, ver_a, metrics_b)
-    print("All 7 V5 OriginPro/IEEE-grade figures (400 DPI) + Origin CSV exports generated cleanly!")
+    print("All 7 V6 OriginPro/IEEE-grade figures (400 DPI) + Origin CSV exports generated cleanly!")
 
 
 if __name__ == "__main__":
