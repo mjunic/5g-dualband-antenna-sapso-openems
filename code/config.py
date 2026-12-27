@@ -13,10 +13,9 @@ FIGURES_DIR = os.path.join(PROJECT_ROOT, "figures")
 PAPER_DIR = os.path.join(PROJECT_ROOT, "paper")
 
 # openEMS 纯 ASCII 运行路径（避免 C++/HDF5 在中文路径下出错；可通过环境变量自定义）
-_DEFAULT_SCRATCH = r"C:\Users\mjuni\.gemini\antigravity\brain\1e6be0e3-69cc-4043-aa70-53b15a770a4d\scratch"
 SCRATCH_ROOT = os.environ.get(
     "OPENEMS_SCRATCH_DIR",
-    _DEFAULT_SCRATCH if os.path.isdir(_DEFAULT_SCRATCH) else os.path.join(os.path.expanduser("~"), "openems_work"),
+    os.path.join(os.path.expanduser("~"), "openems_work"),
 )
 OPENEMS_ROOT = os.environ.get("OPENEMS_ROOT", os.path.join(SCRATCH_ROOT, "openEMS"))
 SIM_WORK_ROOT = os.path.join(SCRATCH_ROOT, "openems_runs")
