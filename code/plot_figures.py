@@ -237,7 +237,7 @@ def plot_fig1_geometry(x_opt, x_design_a):
     ax3.text(ox, oy + 18, oz, "$y$", color="#16A34A", fontsize=10.0, fontweight="bold", zorder=13)
     ax3.text(ox, oy, oz + 11.5, "$z$", color="#2563EB", fontsize=10.0, fontweight="bold", zorder=13)
 
-    ax3.text2D(0.46, 0.90, "中心臂回缩 E-Notch 贴片 (Design B)", transform=ax3.transAxes, ha="center", va="center",
+    ax3.text2D(0.46, 0.90, "中心臂回缩 E 形贴片 (设计 B)", transform=ax3.transAxes, ha="center", va="center",
                fontsize=9.2, fontweight="bold", color="#713F12",
                bbox=dict(boxstyle="square,pad=0.26", facecolor="#FEF9C3", edgecolor="#A16207", lw=0.8))
     ax3.text2D(0.81, 0.74, f"Rogers RT/duroid 5880\n($\\varepsilon_r=2.2, h={SUB_H}$ mm)", transform=ax3.transAxes,
@@ -254,49 +254,49 @@ def plot_fig1_geometry(x_opt, x_design_a):
     ax3.set_box_aspect([1.0, 1.0, 0.44])
     ax3.view_init(elev=27, azim=-48)
     ax3.set_axis_off()
-    ax3.set_title("(a) 三维层叠立体结构示意 (Design B)", fontsize=11.0, fontweight="bold", pad=2)
+    ax3.set_title("(a) 三维层叠结构示意 (设计 B)", fontsize=11.0, fontweight="bold", pad=2)
 
     ax = fig.add_subplot(gs[1])
     style_origin_ax(ax, grid=False)
     ax.add_patch(patches.Rectangle((-GND_L / 2, -GND_W / 2), GND_L, GND_W, facecolor="#F1F5F9", edgecolor="#334155", lw=1.3))
-    ax.add_patch(patches.Rectangle((-LpA / 2, -WpA / 2), LpA, WpA, facecolor="none", edgecolor="#94A3B8", ls="--", lw=1.2, zorder=3))
-    ax.text(0.0, -WpA / 2 - 1.5, f"Design A 外接矩形 ($W_p={WpA:.2f}$, 外接面积缩减 {area_red:.1f}%)",
-            ha="center", va="top", fontsize=8.3, color="#475569", zorder=8)
+    ax.add_patch(patches.Rectangle((-LpA / 2, -WpA / 2), LpA, WpA, facecolor="none", edgecolor="#94A3B8", ls="--", lw=1.25, zorder=3))
+    ax.text(0.0, -WpA / 2 - 1.5, f"设计 A 外接矩形 ($W_p={WpA:.2f}$ mm，面积减 {area_red:.1f}%)",
+            ha="center", va="top", fontsize=8.4, color="#475569", zorder=8)
 
     for x0, x1, y0, y1 in patch_rects:
         ax.add_patch(patches.Rectangle((x0, y0), x1 - x0, y1 - y0, facecolor="#EAB308", edgecolor="none", zorder=4))
     ax.add_patch(patches.Polygon(poly_2d[:-1], closed=True, facecolor="none", edgecolor="#713F12", lw=1.4, zorder=5))
-    ax.plot(xf, 0.0, "o", color=C_RED, markersize=7.2, markeredgecolor="white", markeredgewidth=1.0, zorder=6)
+    ax.plot(xf, 0.0, "o", color=C_RED, markersize=7.4, markeredgecolor="white", markeredgewidth=1.0, zorder=6)
 
     arrow_kw = dict(arrowstyle="<->", color="#0F172A", lw=1.0, mutation_scale=9.5)
     ax.annotate("", xy=(-GND_L / 2, GND_W / 2 + 3.6), xytext=(GND_L / 2, GND_W / 2 + 3.6), arrowprops=arrow_kw)
-    ax.text(0, GND_W / 2 + 4.8, f"$L_g = W_g = {GND_L:.0f}$ mm", ha="center", va="bottom", fontsize=9.2)
+    ax.text(0, GND_W / 2 + 4.8, f"$L_g = W_g = {GND_L:.0f}$ mm", ha="center", va="bottom", fontsize=9.4)
     ax.annotate("", xy=(-Lp / 2, Wp / 2 + 5.2), xytext=(Lp / 2, Wp / 2 + 5.2), arrowprops=arrow_kw)
-    ax.text(0, Wp / 2 + 6.3, f"$L_p = {Lp:.2f}$", ha="center", va="bottom", fontsize=9.2, fontweight="bold")
+    ax.text(0, Wp / 2 + 6.3, f"$L_p = {Lp:.2f}$", ha="center", va="bottom", fontsize=9.5, fontweight="bold")
     ax.annotate("", xy=(-Lp / 2 - 4.4, -Wp / 2), xytext=(-Lp / 2 - 4.4, Wp / 2), arrowprops=arrow_kw)
-    ax.text(-Lp / 2 - 5.6, 0, f"$W_p = {Wp:.2f}$", ha="right", va="center", rotation=90, fontsize=9.2, fontweight="bold")
+    ax.text(-Lp / 2 - 5.6, 0, f"$W_p = {Wp:.2f}$", ha="right", va="center", rotation=90, fontsize=9.5, fontweight="bold")
     ax.annotate("", xy=(Lp / 2 - Ls, Wt / 2 + Ws / 2), xytext=(Lp / 2, Wt / 2 + Ws / 2),
-                arrowprops=dict(arrowstyle="<->", color=C_NAVY, lw=1.1, mutation_scale=8.5), zorder=8)
-    ax.text(Lp / 2 - Ls / 2, Wt / 2 + Ws + 1.6, f"$L_s={Ls:.2f}$", ha="center", va="bottom",
-            fontsize=8.6, color=C_NAVY, fontweight="bold", zorder=9,
-            bbox=dict(boxstyle="square,pad=0.14", facecolor="#FEF9C3", edgecolor="none", alpha=0.9))
+                arrowprops=dict(arrowstyle="<->", color=C_NAVY, lw=1.15, mutation_scale=9.0), zorder=8)
+    ax.text(Lp / 2 - Ls / 2, Wt / 2 + Ws + 1.8, f"$L_s={Ls:.2f}$", ha="center", va="bottom",
+            fontsize=9.3, color=C_NAVY, fontweight="bold", zorder=9,
+            bbox=dict(boxstyle="square,pad=0.14", facecolor="#FEF9C3", edgecolor="none", alpha=0.92))
     ax.annotate("", xy=(Lp / 2 - Ln, 0.0), xytext=(Lp / 2, 0.0),
-                arrowprops=dict(arrowstyle="<->", color=C_PURPLE, lw=1.2, mutation_scale=9), zorder=8)
-    ax.text(Lp / 2 - Ln / 2 + 0.5, -2.3, f"$L_n={Ln:.2f}$", ha="center", va="top", fontsize=8.6, color=C_PURPLE, fontweight="bold",
-            zorder=9, bbox=dict(boxstyle="square,pad=0.12", facecolor="white", edgecolor="none", alpha=0.92))
+                arrowprops=dict(arrowstyle="<->", color=C_PURPLE, lw=1.25, mutation_scale=9.5), zorder=8)
+    ax.text(Lp / 2 - Ln / 2 + 0.5, -2.5, f"$L_n={Ln:.2f}$", ha="center", va="top", fontsize=9.3, color=C_PURPLE, fontweight="bold",
+            zorder=9, bbox=dict(boxstyle="square,pad=0.12", facecolor="white", edgecolor="none", alpha=0.94))
     ax.annotate("", xy=(Lp / 2 + 2.2, Wt / 2), xytext=(Lp / 2 + 2.2, Wt / 2 + Ws),
-                arrowprops=dict(arrowstyle="<->", color=C_TEAL, lw=1.0, mutation_scale=7.5), zorder=8)
-    ax.text(Lp / 2 + 3.4, Wt / 2 + Ws / 2 + 0.6, f"$W_s={Ws:.2f}$", ha="left", va="center", fontsize=8.6, color=C_TEAL, zorder=9)
+                arrowprops=dict(arrowstyle="<->", color=C_TEAL, lw=1.1, mutation_scale=8.0), zorder=8)
+    ax.text(Lp / 2 + 3.4, Wt / 2 + Ws / 2 + 0.8, f"$W_s={Ws:.2f}$", ha="left", va="center", fontsize=9.2, color=C_TEAL, fontweight="bold", zorder=9)
     ax.annotate("", xy=(Lp / 2 + 2.2, -Wt / 2), xytext=(Lp / 2 + 2.2, Wt / 2),
-                arrowprops=dict(arrowstyle="<->", color=C_AMBER, lw=1.0, mutation_scale=8.5), zorder=8)
-    ax.text(Lp / 2 + 3.4, -1.8, f"$W_t={Wt:.2f}$", ha="left", va="center", fontsize=8.6, color=C_AMBER, fontweight="bold", zorder=9)
-    ax.annotate(f"馈电点\n$x_f={xf:.2f}$", xy=(xf - 0.6, 0.8), xytext=(-26.5, 22.5),
+                arrowprops=dict(arrowstyle="<->", color=C_AMBER, lw=1.1, mutation_scale=8.8), zorder=8)
+    ax.text(Lp / 2 + 3.4, -2.0, f"$W_t={Wt:.2f}$", ha="left", va="center", fontsize=9.2, color=C_AMBER, fontweight="bold", zorder=9)
+    ax.annotate(f"馈电点\n$x_f={fm(xf)}$", xy=(xf - 0.6, 0.8), xytext=(-26.5, 22.5),
                 arrowprops=dict(arrowstyle="->", color=C_RED, lw=1.05, connectionstyle="arc3,rad=-0.16"),
-                fontsize=8.6, color=C_RED, ha="center", fontweight="bold", zorder=9,
+                fontsize=9.0, color=C_RED, ha="center", fontweight="bold", zorder=9,
                 bbox=dict(boxstyle="round,pad=0.22", facecolor="white", edgecolor=C_RED, alpha=0.95, lw=0.8))
 
     ax.axhline(0, color="#64748B", ls=":", lw=0.65); ax.axvline(0, color="#64748B", ls=":", lw=0.65)
-    ax.set_xlim(-GND_L / 2 - 7, GND_L / 2 + 13.5); ax.set_ylim(-GND_W / 2 - 7.5, GND_W / 2 + 12.5)
+    ax.set_xlim(-GND_L / 2 - 7, GND_L / 2 + 15.0); ax.set_ylim(-GND_W / 2 - 7.5, GND_W / 2 + 12.5)
     ax.set_aspect("equal")
     ax.set_xlabel("$x$ / mm", fontsize=10.2); ax.set_ylabel("$y$ / mm", fontsize=10.2)
     ax.set_title("(b) 7 维几何参数俯视图 ($xoy$ 平面，单位：mm)", fontsize=11.0, fontweight="bold", pad=8)
@@ -317,30 +317,36 @@ def plot_fig2_cv_and_sensitivity(summary, v8_core):
     m_lhs = np.arange(len(y_true)) < 41
     m_inf = ~m_lhs
 
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11.6, 4.75))
+    # 三联独立子图：将 9 模型柱图移出散点图，大幅提升双栏印刷可读性
+    fig, (ax1, ax_mid, ax2) = plt.subplots(
+        1, 3, figsize=(14.4, 4.35), gridspec_kw={"width_ratios": [1.08, 1.18, 0.96]}
+    )
     style_origin_ax(ax1)
+    style_origin_ax(ax_mid, minor_x=False)
     style_origin_ax(ax2, minor_y=False)
 
+    # (a) 干净散点图（仅保留真值、预测值、参考线与训练阶段标记）
     lo = min(y_true.min(), y_pred.min()) - 4.0
     hi = max(y_true.max(), y_pred.max()) + 4.0
     xx = np.linspace(lo, hi, 100)
-    ax1.fill_between(xx, xx - 6.0, xx + 6.0, color="#E2E8F0", alpha=0.45, label="±6 目标值误差带")
-    ax1.plot([lo, hi], [lo, hi], "--", color=C_RED, lw=1.4, label="理想拟合线 ($y = x$)")
+    ax1.fill_between(xx, xx - 6.0, xx + 6.0, color="#E2E8F0", alpha=0.45, label="±6 代价参考带")
+    ax1.plot([lo, hi], [lo, hi], "--", color=C_RED, lw=1.45, label="理想拟合线 ($y=x$)")
     ax1.errorbar(y_true[m_lhs], y_pred[m_lhs], yerr=y_std[m_lhs] * 0.7, fmt="o", color=C_SLATE,
                  markerfacecolor="white", markeredgewidth=1.05, ecolor="#CBD5E1",
-                 elinewidth=0.85, capsize=1.8, markersize=4.8, label="共享 LHS 初始样本 (41组)")
+                 elinewidth=0.85, capsize=1.8, markersize=4.8, label="LHS 初始样本 (41组)")
     ax1.errorbar(y_true[m_inf], y_pred[m_inf], yerr=y_std[m_inf] * 0.7, fmt="D", color=C_NAVY,
-                 ecolor="#93C5FD", elinewidth=0.95, capsize=1.8, markersize=5.0, label="PS-GPR 闭环加点样本 (24组)")
-
-    ax1.text(0.035, 0.955,
-             f"功率谱+标量融合 (全目标 $J$ / $J_S$)\n$R^2 = {cv_hyb['r2']:.4f}$ / ${cv9['power_spec_hyb']['r2']:.4f}$\n"
-             f"$\\mathrm{{RMSE}} = {cv_hyb['rmse']:.2f}$ / ${cv9['power_spec_hyb']['rmse']:.2f}$\n"
-             f"复数谱+标量 $J_S$: $R^2 = {cv9['complex_ri_hyb']['r2']:.4f}$",
-             transform=ax1.transAxes, va="top", ha="left", fontsize=8.4,
+                 ecolor="#93C5FD", elinewidth=0.95, capsize=1.8, markersize=5.0, label="低保真加点样本 (24组)")
+    ax1.text(0.965, 0.045,
+             f"全目标 $J$ (含近场罚项)\n$R^2 = {cv_hyb['r2']:.4f}$\n$\\mathrm{{RMSE}} = {cv_hyb['rmse']:.2f}$, $\\mathrm{{MAE}} = {cv_hyb['mae']:.2f}$",
+             transform=ax1.transAxes, va="bottom", ha="right", fontsize=8.4,
              bbox=dict(boxstyle="square,pad=0.28", facecolor="white", edgecolor="#475569", lw=0.85))
+    ax1.set_xlim(lo, hi); ax1.set_ylim(lo, hi)
+    ax1.set_xlabel("全波仿真真实代价 $J(\\mathbf{x})$", fontsize=10.0)
+    ax1.set_ylabel("双通道代理 5 折预测值 $\\hat{J}(\\mathbf{x})$", fontsize=10.0)
+    ax1.set_title("(a) 功率谱+标量 5 折验证 (全目标 $J$)", fontsize=10.3, fontweight="bold", pad=8)
+    ax1.legend(loc="upper left", fontsize=7.9, framealpha=0.95)
 
-    # 右下角小插图：9 模型公平融合消融（5 单模型 + 4 等权双通道融合！）
-    ax_in = ax1.inset_axes([0.39, 0.09, 0.585, 0.365])
+    # (b) 独立大号柱状图：纯匹配目标 J_S 下九种模型 5 折 R² 对比
     rep_names = ["对数", "复数", "功率", "幅值", "标量", "对+标", "功+标", "幅+标", "复+标"]
     rep_vals = [
         cv9["log_db"]["r2"], cv9["complex_ri"]["r2"], cv9["power_spec"]["r2"],
@@ -350,29 +356,23 @@ def plot_fig2_cv_and_sensitivity(summary, v8_core):
     ]
     rep_cols = ["#94A3B8", "#64748B", C_TEAL, "#0284C7", C_AMBER, "#475569", C_NAVY, "#1D4ED8", C_RED]
     xi = np.arange(len(rep_names))
-    bars_in = ax_in.bar(xi, rep_vals, color=rep_cols, width=0.66, edgecolor="#1E293B", lw=0.6)
-    ax_in.axvline(4.5, color="#334155", ls="--", lw=0.85)
-    ax_in.set_ylim(0.75, 0.925)
-    ax_in.set_xticks(xi)
-    ax_in.set_xticklabels(rep_names, fontsize=6.2, rotation=24, ha="right")
-    ax_in.tick_params(axis="y", labelsize=6.8, direction="in")
-    ax_in.set_ylabel("$R^2$", fontsize=7.4, labelpad=1)
-    ax_in.set_title("同口径 $J_S$ 九模型公平融合 5 折 $R^2$ (5单 | 4融合)", fontsize=7.0, fontweight="bold", pad=2.5,
-                    bbox=dict(boxstyle="square,pad=0.10", facecolor="white", edgecolor="none", alpha=0.92))
-    ax_in.set_facecolor("#F8FAFC")
+    bars_in = ax_mid.bar(xi, rep_vals, color=rep_cols, width=0.64, edgecolor="#1E293B", lw=0.8)
+    ax_mid.axvline(4.5, color="#334155", ls="--", lw=1.05)
+    ax_mid.text(2.0, 0.916, "单一模型 (5 种)", ha="center", va="top", fontsize=8.5, fontweight="bold", color="#334155")
+    ax_mid.text(6.5, 0.916, "频谱+标量融合 (4 种)", ha="center", va="top", fontsize=8.5, fontweight="bold", color=C_NAVY)
     for b, rv in zip(bars_in, rep_vals):
-        ax_in.text(b.get_x() + b.get_width() / 2, rv + 0.004, f"{rv:.3f}"[1:], ha="center", va="bottom",
-                   fontsize=5.9, fontweight="bold")
+        ax_mid.text(b.get_x() + b.get_width() / 2, rv + 0.003, f"{rv:.3f}", ha="center", va="bottom",
+                    fontsize=7.6, fontweight="bold" if rv >= 0.865 else "normal", color="#0F172A")
+    ax_mid.set_ylim(0.75, 0.925)
+    ax_mid.set_xticks(xi)
+    ax_mid.set_xticklabels(rep_names, fontsize=8.6, rotation=24, ha="right")
+    ax_mid.set_ylabel("5 折交叉验证 $R^2$ (纯匹配目标 $J_S$)", fontsize=10.0)
+    ax_mid.set_title("(b) 纯匹配目标 $J_S$ 九模型 5 折对比", fontsize=10.3, fontweight="bold", pad=8)
 
-    ax1.set_xlim(lo, hi); ax1.set_ylim(lo, hi)
-    ax1.set_xlabel("openEMS 全波仿真真实目标值 $J(\\mathbf{x})$", fontsize=10.2)
-    ax1.set_ylabel("代理模型 5 折交叉验证预测值 $\\hat{J}(\\mathbf{x})$", fontsize=10.2)
-    ax1.set_title("(a) 代理模型 5 折验证与同口径 $J_S$ 九模型公平融合消融", fontsize=10.6, fontweight="bold", pad=8)
-    ax1.legend(loc="upper left", bbox_to_anchor=(0.03, 0.69), fontsize=7.6, framealpha=0.95)
-
+    # (c) 7 维几何参数 ARD 归一化模型权重
     sens = summary["ard_sensitivity_pct"]
     labels_map = {
-        "Ln": "中心臂回缩 $L_n$", "Ls": "E形槽长 $L_s$", "xf": "馈电偏移 $x_f$",
+        "Ln": "回缩长度 $L_n$", "Ls": "E形槽长 $L_s$", "xf": "馈电偏移 $x_f$",
         "Wp": "贴片宽度 $W_p$", "Lp": "贴片长度 $L_p$", "Wt": "中心臂宽 $W_t$", "Ws": "E形槽宽 $W_s$",
     }
     items = sorted(sens.items(), key=lambda kv: kv[1], reverse=True)
@@ -381,19 +381,19 @@ def plot_fig2_cv_and_sensitivity(summary, v8_core):
     bar_colors = [C_PURPLE, C_NAVY, C_RED, C_TEAL, C_AMBER, "#64748B", "#94A3B8"]
     y_pos = np.arange(len(names))
     bars = ax2.barh(y_pos, vals[::-1], color=bar_colors[::-1], height=0.58, edgecolor="#1E293B", lw=0.85)
-    ax2.set_yticks(y_pos); ax2.set_yticklabels(names[::-1], fontsize=9.8)
+    ax2.set_yticks(y_pos); ax2.set_yticklabels(names[::-1], fontsize=9.4)
     for bar, v in zip(bars, vals[::-1]):
-        ax2.text(v + 0.6, bar.get_y() + bar.get_height() / 2, f"{v:.1f}%", va="center", ha="left",
-                 fontsize=9.6, fontweight="bold" if v > 13.5 else "normal", color="#0F172A")
+        ax2.text(v + 0.55, bar.get_y() + bar.get_height() / 2, f"{v:.1f}%", va="center", ha="left",
+                 fontsize=9.2, fontweight="bold" if v > 13.5 else "normal", color="#0F172A")
     top3_sum = sum(vals[:3])
-    ax2.text(0.96, 0.14, f"前三大 ARD 权重\n($L_n, L_s, x_f$)\n累计 = {top3_sum:.1f}%\nPCA 解释方差 = {summary['pca_explained_var']*100:.2f}%",
-             transform=ax2.transAxes, ha="right", va="bottom", fontsize=8.8,
-             bbox=dict(boxstyle="square,pad=0.35", facecolor="#F8FAFC", edgecolor=C_NAVY, lw=0.9))
-    ax2.set_xlim(0, max(vals) * 1.24)
-    ax2.set_xlabel("功率反射谱 ARD 归一化模型权重 / %", fontsize=10.2)
-    ax2.set_title("(b) 7 维几何参数对双频反射谱的 ARD 模型权重", fontsize=10.8, fontweight="bold", pad=8)
+    ax2.text(0.96, 0.08, f"前三权重累计 {top3_sum:.1f}%\nPCA 方差 {summary['pca_explained_var']*100:.2f}%",
+             transform=ax2.transAxes, ha="right", va="bottom", fontsize=8.2,
+             bbox=dict(boxstyle="square,pad=0.30", facecolor="#F8FAFC", edgecolor=C_NAVY, lw=0.85))
+    ax2.set_xlim(0, max(vals) * 1.28)
+    ax2.set_xlabel("ARD 归一化模型权重 / %", fontsize=10.0)
+    ax2.set_title("(c) 功率反射谱 7 维参数权重", fontsize=10.3, fontweight="bold", pad=8)
 
-    plt.tight_layout(w_pad=2.0)
+    plt.tight_layout(w_pad=1.6)
     plt.savefig(os.path.join(FIGURES_DIR, "fig2_cv_and_sensitivity.png"), bbox_inches="tight")
     plt.close()
 
@@ -432,8 +432,8 @@ def plot_fig3_spectral_and_cokriging(ab_npz, supp_v6, v7):
              bbox=dict(boxstyle="square,pad=0.28", facecolor="white", edgecolor="#64748B", lw=0.8))
     ax1.set_xlim(2.5, 6.0); ax1.set_ylim(-27.5, 1.5)
     ax1.set_xlabel("频率 $f$ / GHz", fontsize=10.2)
-    ax1.set_ylabel("反射系数 $s(f)$ / dB", fontsize=10.2)
-    ax1.set_title("(a) PS-GPR 宽带 5 折留出预测（中位代表性样本）", fontsize=10.6, fontweight="bold", pad=8)
+    ax1.set_ylabel("$S_{11}$ / dB", fontsize=10.2)
+    ax1.set_title("(a) 宽带反射谱 5 折留出预测 (中位代表样本)", fontsize=10.5, fontweight="bold", pad=8)
     ax1.legend(loc="lower right", fontsize=7.6, framealpha=0.95)
 
     # (b) V7 Fine PML_8 11 点局部 LOOCV + 全 12 点与无泄漏在线 8 点误差全部展示（AR1-GP 全面胜出！）
@@ -468,9 +468,9 @@ def plot_fig3_spectral_and_cokriging(ab_npz, supp_v6, v7):
              bbox=dict(boxstyle="square,pad=0.28", facecolor="white", edgecolor=C_NAVY, lw=0.85))
     ax2.set_xticks(xp); ax2.set_xticklabels(labels_x, fontsize=9.2)
     ax2.set_ylim(-7.4, 11.2)
-    ax2.set_xlabel("精网格 PML_8 局部样本编号 ($J_{\\mathrm{rob}}<10$，不含远端锚点 #4)", fontsize=10.0)
-    ax2.set_ylabel("频偏鲁棒目标值 $J_{\\mathrm{rob}}(\\mathbf{x})$", fontsize=10.2)
-    ax2.set_title("(b) 精网格 PML_8 留一交叉验证与在线前向误差对比", fontsize=10.6, fontweight="bold", pad=8)
+    ax2.set_xlabel("精网格 PML_8 局部样本编号 ($J_{\\mathrm{rob}}<10$，不含远端样本 #4)", fontsize=9.8)
+    ax2.set_ylabel("考虑频移代价 $J_{\\mathrm{rob}}(\\mathbf{x})$", fontsize=10.0)
+    ax2.set_title("(b) 精网格 PML_8 留一与在线前向预测误差对比", fontsize=10.5, fontweight="bold", pad=8)
     ax2.legend(loc="lower left", fontsize=7.6, framealpha=0.96)
 
     plt.tight_layout(w_pad=1.8)
@@ -501,12 +501,12 @@ def plot_fig4_ablation_convergence(ab_npz, v7, v8_ms):
     ax1.axvline(41, color=C_NAVY, ls="--", lw=1.0, alpha=0.7)
     ax1.axvline(65, color=C_RED, ls="--", lw=1.1, alpha=0.8)
 
-    ax1.text(21, 57.0, "阶段 I\nLHS 初始库 (1–41)", ha="center", va="top", fontsize=8.0, color="#475569", fontweight="bold")
-    ax1.text(53, 57.0, "阶段 II\nLF 加点 (42–65)", ha="center", va="top", fontsize=8.0, color=C_NAVY, fontweight="bold")
-    ax1.text(71.5, 57.0, "阶段 III\nFine $J_{\\mathrm{rob}}$", ha="center", va="top", fontsize=7.9, color=C_RED, fontweight="bold")
+    ax1.text(21, 57.0, "初始采样\nLHS (1–41)", ha="center", va="top", fontsize=8.1, color="#475569", fontweight="bold")
+    ax1.text(53, 57.0, "低保真寻优\n目标 $J$ (42–65)", ha="center", va="top", fontsize=8.0, color=C_NAVY, fontweight="bold")
+    ax1.text(71.5, 57.0, "精网格校正\n目标 $J_{\\mathrm{rob}}$", ha="center", va="top", fontsize=7.9, color=C_RED, fontweight="bold")
 
     ax1.plot(np.arange(1, len(b_dpso) + 1), b_dpso, "-s", color=C_AMBER, lw=1.8, markersize=4.0, markevery=6,
-             markerfacecolor="white", markeredgewidth=1.1, label=f"直接 PSO (同预算65 LF: {fm(b_dpso[-1])})")
+             markerfacecolor="white", markeredgewidth=1.1, label=f"直接 PSO (65 LF: {fm(b_dpso[-1])})")
     ax1.plot(np.arange(1, len(b_sc) + 1), b_sc, "--^", color=C_TEAL, lw=1.9, markersize=4.2, markevery=6,
              label=f"Scalar-GPR (65 LF: {fm(b_sc[-1])})")
     ax1.plot(np.arange(1, len(b_ps) + 1), b_ps, "-o", color=C_NAVY, lw=2.1, markersize=4.2, markevery=6,
@@ -514,17 +514,17 @@ def plot_fig4_ablation_convergence(ab_npz, v7, v8_ms):
 
     xh = np.arange(66, 66 + len(b_ar))
     ax1.plot(xh, b_tr, ":v", color="#64748B", lw=1.75, markersize=4.2, markevery=2,
-             label=f"TR-Random (基准种子 $J_{{\\mathrm{{rob}}}}$: {fm(b_tr[-1])})", zorder=5)
+             label=f"TR-Random (精网格 $J_{{\\mathrm{{rob}}}}$: {fm(b_tr[-1])})", zorder=5)
     ax1.plot(xh, b_cb, "-.p", color=C_PURPLE, lw=1.85, markersize=4.4, markevery=2,
-             label=f"MF-ConstBias (基准种子 $J_{{\\mathrm{{rob}}}}$: {fm(b_cb[-1])})", zorder=6)
+             label=f"常数偏置 (精网格 $J_{{\\mathrm{{rob}}}}$: {fm(b_cb[-1])})", zorder=6)
     ax1.plot(xh, b_ar, "-D", color=C_RED, lw=2.25, markersize=4.5, markevery=2,
-             label=f"MF-AR1-GP (基准种子 $J_{{\\mathrm{{rob}}}}$: {fm(b_ar[-1])})", zorder=7)
+             label=f"AR1-GP (精网格 $J_{{\\mathrm{{rob}}}}$: {fm(b_ar[-1])})", zorder=7)
 
     ax1.set_xlim(1, 78.5); ax1.set_ylim(-12.5, 60.0)
-    ax1.set_xlabel("累计全波仿真次数 (1–65: 粗 MUR；66–77: 精网格 PML_8)", fontsize=9.8)
+    ax1.set_xlabel("累计全波仿真次数 (1–65: 粗网格；66–77: 精网格)", fontsize=9.8)
     ax1.set_ylabel("各阶段最优代价 (1–65: $J$；66–77: $J_{\\mathrm{rob}}$)", fontsize=9.8)
-    ax1.set_title("(a) 同预算单保真 (65 LF) 与精网格多保真 (+12 HF) 轨迹", fontsize=10.3, fontweight="bold", pad=8)
-    ax1.legend(loc="upper right", bbox_to_anchor=(0.84, 0.80), fontsize=7.1, framealpha=0.96)
+    ax1.set_title("(a) 基准试验搜索轨迹 (低保真 $J$ 与精网格 $J_{\\mathrm{rob}}$)", fontsize=10.2, fontweight="bold", pad=8)
+    ax1.legend(loc="upper right", bbox_to_anchor=(0.84, 0.80), fontsize=7.4, framealpha=0.96)
 
     # (b) 10 组配对随机种子统计分布箱线图 + 散点：精网格校准层 J_rob vs. 盲测超精网格 J_nom
     pm = v8_ms["summary_stats"]["per_method"]
@@ -562,24 +562,24 @@ def plot_fig4_ablation_convergence(ab_npz, v7, v8_ms):
 
     ax2.axvline(3.42, color="#334155", ls="--", lw=1.0, alpha=0.8)
     ax2.axhline(0.0, color="#64748B", ls=":", lw=0.9)
-    ax2.text(1.85, 4.45, "精网格校准层 $J_{\\mathrm{rob}}$\nAR1 10/10 胜 ($p=0.0020$)",
-             ha="center", va="top", fontsize=8.0, fontweight="bold", color=C_RED,
+    ax2.text(1.85, 4.45, "精网格最优代价 $J_{\\mathrm{rob}}$\nAR1 在 10/10 组均更低 ($p=0.0020$)",
+             ha="center", va="top", fontsize=7.8, fontweight="bold", color=C_RED,
              bbox=dict(boxstyle="square,pad=0.22", facecolor="#FEF2F2", edgecolor=C_RED, lw=0.8))
-    ax2.text(5.00, 4.45, "独立盲测超精 (~42万) $J_{\\mathrm{nom}}$\nAR1中位最优 ($p=0.232$, 均10/10达−6dB)",
-             ha="center", va="top", fontsize=7.6, fontweight="bold", color=C_NAVY,
+    ax2.text(5.00, 4.45, "超精网格独立验证 (~42万) $J_{\\mathrm{nom}}$\n配对差异不显著 ($p=0.232$, 均 10/10 达−6 dB)",
+             ha="center", va="top", fontsize=7.3, fontweight="bold", color=C_NAVY,
              bbox=dict(boxstyle="square,pad=0.22", facecolor="#EFF6FF", edgecolor=C_NAVY, lw=0.8))
     ax2.text(0.025, 0.03,
-             f"后8次加点均值 $J_{{\\mathrm{{rob}}}}$: AR1={pm['mf_ar1_gp']['added8_mean_j_rob']['mean']:+.2f} vs. "
+             f"新增8点均值 $J_{{\\mathrm{{rob}}}}$: AR1={pm['mf_ar1_gp']['added8_mean_j_rob']['mean']:+.2f} vs. "
              f"TR={pm['tr_random']['added8_mean_j_rob']['mean']:+.2f} / CB={pm['mf_const_bias']['added8_mean_j_rob']['mean']:+.2f} "
-             f"(AR1 10/10 胜, $p={wx['added8_mean_j_rob']['ar1_vs_tr']['p_two_sided']:.4f}$)",
-             transform=ax2.transAxes, fontsize=7.1, color="#1E293B",
+             f"(10/10 组均更低, $p={wx['added8_mean_j_rob']['ar1_vs_tr']['p_two_sided']:.4f}$)",
+             transform=ax2.transAxes, fontsize=7.0, color="#1E293B",
              bbox=dict(boxstyle="square,pad=0.20", facecolor="#FFFBEB", edgecolor="#D97706", lw=0.75))
 
     ax2.set_xticks(positions)
-    ax2.set_xticklabels(["TR随机", "常数偏置", "AR1-GP", "TR随机", "常数偏置", "AR1-GP"], fontsize=8.1)
+    ax2.set_xticklabels(["TR随机", "常数偏置", "AR1-GP", "TR随机", "常数偏置", "AR1-GP"], fontsize=8.2)
     ax2.set_ylim(-3.6, 4.85)
     ax2.set_ylabel("目标函数值 (越小越优)", fontsize=10.0)
-    ax2.set_title("(b) 10 组配对随机种子统计分布与 Wilcoxon 检验", fontsize=10.3, fontweight="bold", pad=8)
+    ax2.set_title("(b) 10 组配对试验结果与 Wilcoxon 检验", fontsize=10.2, fontweight="bold", pad=8)
 
     plt.tight_layout(w_pad=1.6)
     plt.savefig(os.path.join(FIGURES_DIR, "fig4_convergence_comparison.png"), bbox_inches="tight")
@@ -604,10 +604,10 @@ def plot_fig5_s11_and_impedance(v7, v7_npz):
 
     ax1.axvspan(*BAND1_RANGE, color=C_BAND1, alpha=0.68, label="n78 子段 (3.40–3.60 GHz)")
     ax1.axvspan(*BAND2_RANGE, color=C_BAND2, alpha=0.68, label="n79 子段 (4.80–5.00 GHz)")
-    ax1.axhline(-10.0, color="#1E293B", ls=":", lw=1.05)
-    ax1.axhline(-6.0, color="#64748B", ls=":", lw=0.85, alpha=0.85)
-    ax1.text(2.55, -9.0, "$-10$ dB", fontsize=8.3, color="#1E293B")
-    ax1.text(2.55, -5.0, "$-6$ dB", fontsize=8.1, color="#475569")
+    ax1.axhline(-6.0, color="#334155", ls="--", lw=1.05, alpha=0.9)
+    ax1.axhline(-10.0, color="#64748B", ls=":", lw=0.95)
+    ax1.text(2.55, -5.0, "$-6$ dB (判据)", fontsize=8.1, color="#1E293B", fontweight="bold")
+    ax1.text(2.55, -9.0, "$-10$ dB", fontsize=8.0, color="#475569")
 
     ax1.plot(f, s_init, "--", color=C_SLATE, lw=1.35, label="经验初始设计 (精网格 PML_8)")
     ax1.plot(f, s_228, "-.", color=C_AMBER, lw=1.45, label=f"固定PML_8 粗 ({m4['fixed_coarse_215k']['n_cells']/1e4:.1f}万)")
@@ -615,17 +615,31 @@ def plot_fig5_s11_and_impedance(v7, v7_npz):
     ax1.plot(f, s_310, "--", color=C_TEAL, lw=1.55, label=f"固定PML_8 较精 ({m4['fixed_fine_348k']['n_cells']/1e4:.1f}万)")
     ax1.plot(f, s_418, ":", color=C_RED, lw=1.9, label=f"固定PML_8 超精 ({m4['fixed_ultra_497k']['n_cells']/1e4:.1f}万)")
 
-    ax1.annotate(f"$f_1={f[i1]:.2f}$ GHz\n({fm(s_279[i1])} dB)", xy=(f[i1], s_279[i1]), xytext=(3.95, -21.5),
-                 arrowprops=dict(arrowstyle="->", color=C_NAVY, lw=0.95), fontsize=8.3, color=C_NAVY, fontweight="bold",
+    ax1.annotate(f"$f_1={f[i1]:.2f}$ GHz\n({fm(s_279[i1])} dB)", xy=(f[i1], s_279[i1]), xytext=(4.04, -18.5),
+                 arrowprops=dict(arrowstyle="->", color=C_NAVY, lw=0.95), fontsize=8.2, color=C_NAVY, fontweight="bold",
                  bbox=dict(boxstyle="square,pad=0.2", facecolor="white", edgecolor=C_NAVY, lw=0.75, alpha=0.95))
-    ax1.annotate(f"$f_2={f[i2]:.2f}$ GHz\n({fm(s_279[i2])} dB)", xy=(f[i2], s_279[i2]), xytext=(5.53, -25.5),
-                 arrowprops=dict(arrowstyle="->", color=C_NAVY, lw=0.95), fontsize=8.3, color=C_NAVY, fontweight="bold", ha="center",
+    ax1.annotate(f"$f_2={f[i2]:.2f}$ GHz\n({fm(s_279[i2])} dB)", xy=(f[i2], s_279[i2]), xytext=(5.53, -25.0),
+                 arrowprops=dict(arrowstyle="->", color=C_NAVY, lw=0.95), fontsize=8.2, color=C_NAVY, fontweight="bold", ha="center",
                  bbox=dict(boxstyle="square,pad=0.2", facecolor="white", edgecolor=C_NAVY, lw=0.75, alpha=0.95))
 
+    # 低频子段带边局部放大图（留足左右空白，避免触及 4.90 GHz 曲线与图例）
+    ax_z = ax1.inset_axes([0.382, 0.085, 0.255, 0.305])
+    ax_z.axvspan(*BAND1_RANGE, color=C_BAND1, alpha=0.55)
+    ax_z.axhline(-6.0, color="#334155", ls="--", lw=0.9)
+    ax_z.plot(f, s_228, "-.", color=C_AMBER, lw=1.25)
+    ax_z.plot(f, s_279, "-", color=C_NAVY, lw=1.7)
+    ax_z.plot(f, s_310, "--", color=C_TEAL, lw=1.3)
+    ax_z.plot(f, s_418, ":", color=C_RED, lw=1.6)
+    ax_z.set_xlim(3.36, 3.64); ax_z.set_ylim(-11.5, -4.0)
+    ax_z.set_xticks([3.4, 3.5, 3.6]); ax_z.set_yticks([-10, -6])
+    ax_z.tick_params(labelsize=6.6, direction="in", top=True, right=True)
+    ax_z.set_title("n78 带边放大", fontsize=6.9, fontweight="bold", pad=2)
+    ax_z.set_facecolor("white")
+
     ax1.set_xlim(2.5, 6.0); ax1.set_ylim(-36, 1.5)
-    ax1.set_xlabel("频率 $f$ / GHz", fontsize=10.2); ax1.set_ylabel("反射系数 $s(f)$ / dB", fontsize=10.2)
-    ax1.set_title("(a) Design B 四档固定 PML_8 纯网格加密收敛验证", fontsize=10.5, fontweight="bold", pad=8)
-    ax1.legend(loc="lower left", fontsize=7.2, framealpha=0.96)
+    ax1.set_xlabel("频率 $f$ / GHz", fontsize=10.2); ax1.set_ylabel("$S_{11}$ / dB", fontsize=10.2)
+    ax1.set_title("(a) 设计 B 不同网格下的 $S_{11}$ 对比", fontsize=10.5, fontweight="bold", pad=8)
+    ax1.legend(loc="lower left", fontsize=6.6, framealpha=0.96)
 
     ax2.axvspan(*BAND1_RANGE, color=C_BAND1, alpha=0.60); ax2.axvspan(*BAND2_RANGE, color=C_BAND2, alpha=0.60)
     l1, = ax2.plot(f, z_re, "-", color=C_NAVY, lw=1.9, label="输入电阻 $\\mathrm{Re}(Z_{\\mathrm{in}})$")
@@ -643,7 +657,7 @@ def plot_fig5_s11_and_impedance(v7, v7_npz):
     l3, = ax2_r.plot(f, np.clip(vswr, 1.0, 10.0), "-.", color=C_RED, lw=1.75, label="电压驻波比 VSWR")
     ax2_r.axhline(2.0, color=C_RED, ls=":", lw=0.95, alpha=0.75)
     ax2_r.set_ylim(1.0, 8.0); ax2_r.set_ylabel("电压驻波比 VSWR", color=C_RED, fontsize=10.2)
-    ax2.set_title("(b) Design B 输入阻抗与驻波比特性 (27.9万 PML_8)", fontsize=10.5, fontweight="bold", pad=8)
+    ax2.set_title("(b) 设计 B 输入阻抗与驻波比特性 (27.9万精网格)", fontsize=10.5, fontweight="bold", pad=8)
     ax2.legend(handles=[l1, l2, l3], loc="upper right", fontsize=8.2, framealpha=0.96)
 
     plt.tight_layout(w_pad=2.0)
@@ -661,11 +675,11 @@ def plot_fig6_surface_currents_3panel(v7_npz):
     fig, axes = plt.subplots(1, 3, figsize=(13.2, 4.35))
     panels = [
         (axes[0], v7_npz["cur_b_x"], v7_npz["cur_b_y"], v7_npz["cur_b_Jmag_3p5"], v7_npz["cur_b_Jx_3p5"], v7_npz["cur_b_Jy_3p5"],
-         (LpB, WpB, LsB, WsB, WtB, LnB, xfB), "(a) Design B @ 3.50 GHz\n(纵向同相 $\\mathrm{TM}_{10}$ 基模)"),
+         (LpB, WpB, LsB, WsB, WtB, LnB, xfB), "(a) 设计 B，3.50 GHz"),
         (axes[1], v7_npz["cur_a_x"], v7_npz["cur_a_y"], v7_npz["cur_a_Jmag_4p9"], v7_npz["cur_a_Jx_4p9"], v7_npz["cur_a_Jy_4p9"],
-         (LpA, WpA, LsA, WsA, WtA, 0.0, xfA), "(b) Design A @ 4.90 GHz\n(宽贴片反相横向驻波 → 法向凹陷)"),
+         (LpA, WpA, LsA, WsA, WtA, 0.0, xfA), "(b) 设计 A，4.90 GHz"),
         (axes[2], v7_npz["cur_b_x"], v7_npz["cur_b_y"], v7_npz["cur_b_Jmag_4p9"], v7_npz["cur_b_Jx_4p9"], v7_npz["cur_b_Jy_4p9"],
-         (LpB, WpB, LsB, WsB, WtB, LnB, xfB), "(c) Design B @ 4.90 GHz\n(窄贴片+回缩协同 → 法向+9.7 dB)"),
+         (LpB, WpB, LsB, WsB, WtB, LnB, xfB), "(c) 设计 B，4.90 GHz"),
     ]
     pcm_last = None
     for idx_p, (ax, cx, cy, Jm, Jx, Jy, geom, title) in enumerate(panels):
@@ -763,47 +777,56 @@ def plot_fig7_design_ab_patterns(v7, v7_npz, ver_a, v8_core):
     g0_a_49 = float(v8_core["unified_driver_2x2_factorial"]["cases"]["design_a_unified"]["farfield"]["4p9"]["G0_dBi"])
     delta_g0 = ff49["G0_dBi"] - g0_a_49
 
-    fig = plt.figure(figsize=(10.8, 8.9))
-    gs = GridSpec(2, 2, height_ratios=[1.10, 1.0], hspace=0.38, wspace=0.18)
+    fig = plt.figure(figsize=(11.2, 8.7))
+    gs = GridSpec(2, 2, height_ratios=[1.26, 0.86], hspace=0.35, wspace=0.16)
 
     ax1 = fig.add_subplot(gs[0, 0], projection="polar")
     ax1.set_theta_zero_location("N"); ax1.set_theta_direction(-1)
-    ax1.plot(th_rad, np.clip(Eco35, -30, 11), "-", color=C_NAVY, lw=2.05, label="E 面共极化")
-    ax1.plot(th_rad, np.clip(Hco35, -30, 11), "--", color=C_RED, lw=1.95, label="H 面共极化")
-    ax1.plot(th_rad, np.clip(Hxp35, -30, 11), "-.", color=C_TEAL, lw=1.5, label="H 面交叉极化 (|θ|≤30° XPD≥17.5 dB)")
+    ax1.plot(th_rad, np.clip(Eco35, -30, 11), "-", color=C_NAVY, lw=2.1, label="E 面共极化")
+    ax1.plot(th_rad, np.clip(Hco35, -30, 11), "--", color=C_RED, lw=2.0, label="H 面共极化")
+    ax1.plot(th_rad, np.clip(Hxp35, -30, 11), "-.", color=C_TEAL, lw=1.55, label="H 面交叉极化")
     ax1.set_rlim(-30, 10); ax1.set_rticks([-10, 0, 10]); ax1.set_rlabel_position(158)
-    ax1.tick_params(labelsize=9.0); ax1.grid(True, ls=":", lw=0.75, color="#64748B", alpha=0.65)
+    ax1.tick_params(labelsize=9.4); ax1.grid(True, ls=":", lw=0.75, color="#64748B", alpha=0.65)
     ax1.set_title(
-        f"(a) $f_1 = 3.50$ GHz 共极化与交叉极化\n法向增益 $= {ff35['G0_dBi']:.2f}$ dBi，FBR $= {ff35['FBR_dB']:.1f}$ dB，效率 $= {ff35['rad_eff_pct']:.1f}$%",
-        fontsize=9.8, fontweight="bold", pad=12,
+        f"(a) 3.50 GHz 共极化与交叉极化 (法向 $+{ff35['G0_dBi']:.2f}$ dBi)",
+        fontsize=10.2, fontweight="bold", pad=12,
     )
-    ax1.legend(loc="lower center", bbox_to_anchor=(0.5, -0.22), ncol=2, fontsize=7.6, frameon=True)
+    ax1.legend(loc="lower center", bbox_to_anchor=(0.5, -0.19), ncol=3, fontsize=8.2, frameon=True)
 
     ax2 = fig.add_subplot(gs[0, 1], projection="polar")
     ax2.set_theta_zero_location("N"); ax2.set_theta_direction(-1)
-    ax2.plot(th_rad, np.clip(Eco49, -30, 11), "-", color=C_NAVY, lw=2.0, label="B E 面共极化 (0° XPD>40 dB)")
-    ax2.plot(th_rad, np.clip(v7_npz["G_h_4p9"], -30, 11), "--", color=C_RED, lw=2.05, label="B H 面总增益 (凹陷减轻)")
-    ax2.plot(th_rad, np.clip(Hxp49, -30, 11), "-.", color=C_TEAL, lw=1.45, label="B H 面交叉极化 (±34° 占88%)")
-    ax2.plot(th_rad, np.clip(Gh49_A, -30, 11), ":", color="#64748B", lw=1.7, label="A H 面 (无约束深凹陷)")
-    ax2.annotate(f"法向共极化提升 $+{delta_g0:.1f}$ dB\n(${g0_a_49:.1f} \\rightarrow +{ff49['G0_dBi']:.1f}$ dBi)",
-                 xy=(0.0, ff49["G0_dBi"] - 0.5), xytext=(np.deg2rad(154), 3.0),
-                 arrowprops=dict(arrowstyle="->", color=C_RED, lw=1.05, connectionstyle="arc3,rad=0.14"),
-                 fontsize=7.5, fontweight="bold", color=C_RED, ha="center",
+    ax2.plot(th_rad, np.clip(Eco49, -30, 11), "-", color=C_NAVY, lw=2.05, label="B E 面共极化")
+    ax2.plot(th_rad, np.clip(v7_npz["G_h_4p9"], -30, 11), "--", color=C_RED, lw=2.1, label="B H 面总增益")
+    ax2.plot(th_rad, np.clip(Hxp49, -30, 11), "-.", color=C_TEAL, lw=1.6, label="B H 面交叉极化")
+    ax2.plot(th_rad, np.clip(Gh49_A, -30, 11), ":", color="#64748B", lw=1.75, label="A H 面总增益")
+    # 标出法向 0° 与高频 H 面峰值方向 ±34°
+    ax2.plot([0.0], [ff49["G0_dBi"]], "o", color=C_RED, markersize=5.2, zorder=8)
+    ax2.plot([np.deg2rad(34.0), np.deg2rad(-34.0)], [ff49["gain_2d_peak_dBi"], ff49["gain_2d_peak_dBi"]],
+             "^", color=C_TEAL, markersize=5.6, zorder=8)
+    ax2.annotate(f"法向 0°\nA: {fm(g0_a_49, '.1f')} → B: +{ff49['G0_dBi']:.2f} dBi",
+                 xy=(0.0, ff49["G0_dBi"] - 0.6), xytext=(np.deg2rad(152), 2.5),
+                 arrowprops=dict(arrowstyle="->", color=C_RED, lw=1.0, connectionstyle="arc3,rad=0.14"),
+                 fontsize=7.6, fontweight="bold", color=C_RED, ha="center",
                  bbox=dict(boxstyle="square,pad=0.20", facecolor="white", edgecolor=C_RED, lw=0.75, alpha=0.96))
+    ax2.annotate("±34° 峰值\n交叉占 88.5%",
+                 xy=(np.deg2rad(34.0), ff49["gain_2d_peak_dBi"]), xytext=(np.deg2rad(66.0), 17.2),
+                 arrowprops=dict(arrowstyle="->", color=C_TEAL, lw=1.0, connectionstyle="arc3,rad=-0.12"),
+                 fontsize=7.6, fontweight="bold", color=C_TEAL, ha="center", annotation_clip=False,
+                 bbox=dict(boxstyle="square,pad=0.18", facecolor="white", edgecolor=C_TEAL, lw=0.75, alpha=0.96))
     ax2.set_rlim(-30, 10); ax2.set_rticks([-10, 0, 10]); ax2.set_rlabel_position(202)
-    ax2.tick_params(labelsize=9.0); ax2.grid(True, ls=":", lw=0.75, color="#64748B", alpha=0.65)
+    ax2.tick_params(labelsize=9.4); ax2.grid(True, ls=":", lw=0.75, color="#64748B", alpha=0.65)
     ax2.set_title(
-        f"(b) $f_2 = 4.90$ GHz Design A/B 对比与交叉极化\n主切面峰值 $= {ff49['gain_2d_peak_dBi']:.2f}$ (3D ${ff49['gain_3d_peak_dBi']:.2f}$) dBi，法向 $+{ff49['G0_dBi']:.2f}$ dBi",
-        fontsize=9.6, fontweight="bold", pad=12,
+        f"(b) 4.90 GHz 设计 A/B 对比与交叉极化 (主切面峰 {ff49['gain_2d_peak_dBi']:.2f} dBi)",
+        fontsize=10.1, fontweight="bold", pad=12,
     )
-    ax2.legend(loc="lower center", bbox_to_anchor=(0.5, -0.22), ncol=2, fontsize=7.8, frameon=True)
+    ax2.legend(loc="lower center", bbox_to_anchor=(0.5, -0.19), ncol=2, fontsize=8.0, frameon=True)
 
     ax3 = fig.add_subplot(gs[1, 0], projection="3d")
     ax4 = fig.add_subplot(gs[1, 1], projection="3d")
     _plot_3d_lobe(ax3, v7_npz["theta_3d"], v7_npz["phi_3d"], v7_npz["G_3d_3p5"],
-                  f"(c) Design B $f_1 = 3.50$ GHz 3D 增益 (峰值 {ff35['gain_3d_peak_dBi']:.2f} dBi)")
+                  f"(c) 设计 B 3.50 GHz 3D 增益 (峰 {ff35['gain_3d_peak_dBi']:.2f} dBi)")
     _plot_3d_lobe(ax4, v7_npz["theta_3d"], v7_npz["phi_3d"], v7_npz["G_3d_4p9"],
-                  f"(d) Design B $f_2 = 4.90$ GHz 3D 增益 (峰值 {ff49['gain_3d_peak_dBi']:.2f} dBi)")
+                  f"(d) 设计 B 4.90 GHz 3D 增益 (峰 {ff49['gain_3d_peak_dBi']:.2f} dBi)")
 
     fig.subplots_adjust(left=0.04, right=0.96, top=0.93, bottom=0.03)
     plt.savefig(os.path.join(FIGURES_DIR, "fig7_radiation_patterns.png"), bbox_inches="tight")
