@@ -418,23 +418,23 @@ def plot_fig3_spectral_and_cokriging(ab_npz, supp_v6, v7):
     ax1.axvspan(*BAND1_RANGE, color=C_BAND1, alpha=0.62, label="n78 子段 (3.40–3.60 GHz)")
     ax1.axvspan(*BAND2_RANGE, color=C_BAND2, alpha=0.62, label="n79 子段 (4.80–5.00 GHz)")
     ax1.axhline(-10.0, color="#334155", ls=":", lw=1.0)
-    ax1.plot(f_sub, S_true_db[idx_basin_med], "-o", color=C_NAVY, lw=1.95, markersize=3.4,
-             markevery=6, markerfacecolor="white", markeredgewidth=1.0, label=f"优解中位 #{idx_basin_med+1} 真值")
-    ax1.plot(f_sub, S_pred_db[idx_basin_med], "--", color=C_RED, lw=1.9, label=f"#{idx_basin_med+1} 预测 ({rmse_bmed:.2f} dB)")
+    ax1.plot(f_sub, S_true_db[idx_basin_med], "-o", color=C_NAVY, lw=2.0, markersize=3.5,
+             markevery=6, markerfacecolor="white", markeredgewidth=1.0, label=f"加点区代表 #{idx_basin_med+1} 真值")
+    ax1.plot(f_sub, S_pred_db[idx_basin_med], "--", color=C_RED, lw=1.95, label=f"#{idx_basin_med+1} 预测 ({rmse_bmed:.2f} dB)")
     ax1.fill_between(f_sub, S_pred_db[idx_basin_med] - S_std_db[idx_basin_med],
                      S_pred_db[idx_basin_med] + S_std_db[idx_basin_med], color=C_RED, alpha=0.16)
-    ax1.plot(f_sub, S_true_db[idx_all_med], "-", color=C_TEAL, lw=1.5, alpha=0.92, label=f"全库中位 #{idx_all_med+1} 真值")
-    ax1.plot(f_sub, S_pred_db[idx_all_med], ":", color=C_AMBER, lw=1.8, label=f"#{idx_all_med+1} 预测 ({rmse_amed:.2f} dB)")
+    ax1.plot(f_sub, S_true_db[idx_all_med], "-", color=C_TEAL, lw=1.55, alpha=0.92, label=f"全库代表 #{idx_all_med+1} 真值")
+    ax1.plot(f_sub, S_pred_db[idx_all_med], ":", color=C_AMBER, lw=1.85, label=f"#{idx_all_med+1} 预测 ({rmse_amed:.2f} dB)")
 
     ax1.text(0.03, 0.05,
              f"65 例 5 折逐样本谱 RMSE：\n全库中位 {sdist['median_db']:.2f} dB / P90 {sdist['p90_db']:.2f} dB\n加点区中位 0.80 dB / ±1σ覆盖 {sdist['pointwise_1sigma_cov_pct']:.1f}%",
-             transform=ax1.transAxes, fontsize=8.3,
-             bbox=dict(boxstyle="square,pad=0.28", facecolor="white", edgecolor="#64748B", lw=0.8))
+             transform=ax1.transAxes, fontsize=8.8,
+             bbox=dict(boxstyle="square,pad=0.30", facecolor="white", edgecolor="#64748B", lw=0.85))
     ax1.set_xlim(2.5, 6.0); ax1.set_ylim(-27.5, 1.5)
-    ax1.set_xlabel("频率 $f$ / GHz", fontsize=10.2)
-    ax1.set_ylabel("$S_{11}$ / dB", fontsize=10.2)
-    ax1.set_title("(a) 宽带反射谱 5 折留出预测 (中位代表样本)", fontsize=10.5, fontweight="bold", pad=8)
-    ax1.legend(loc="lower right", fontsize=7.6, framealpha=0.95)
+    ax1.set_xlabel("频率 $f$ / GHz", fontsize=10.6)
+    ax1.set_ylabel("$S_{11}$ / dB", fontsize=10.6)
+    ax1.set_title("(a) 宽带反射谱 5 折留出预测 (代表样本)", fontsize=10.8, fontweight="bold", pad=8)
+    ax1.legend(loc="lower right", fontsize=8.3, framealpha=0.96)
 
     # (b) V7 Fine PML_8 11 点局部 LOOCV + 全 12 点与无泄漏在线 8 点误差全部展示（AR1-GP 全面胜出！）
     ha = v7["fine_robust_mf"]["hf_audit"]
@@ -454,24 +454,19 @@ def plot_fig3_spectral_and_cokriging(ab_npz, supp_v6, v7):
     ax2.plot(xp, yar[idx_loc], "-^", color=C_RED, lw=1.95, markersize=5.5,
              label=f"AR1 残差 GP (MAE={ha['local_ar1']['mae']:.2f})", zorder=7)
 
-    ax2.axvspan(6.6, 10.4, color="#ECFDF5", alpha=0.72, zorder=1)
-    ax2.text(8.5, 3.0, "精修段 (#9–#12)\nAR1 高度贴合", ha="center", va="center",
-             fontsize=8.2, fontweight="bold", color=C_TEAL,
-             bbox=dict(boxstyle="square,pad=0.22", facecolor="white", edgecolor=C_TEAL, lw=0.75))
-
     ax2.text(0.025, 0.965,
-             f"Fine PML_8 MAE (LF / 常数偏置 / AR1-GP):\n"
+             f"精网格 MAE (仅LF / 常数偏置 / AR1-GP):\n"
              f"· 局部11点($J_{{\\mathrm{{rob}}}}<10$): {ha['local_lf']['mae']:.2f} / {ha['local_cb']['mae']:.2f} / {ha['local_ar1']['mae']:.2f}\n"
              f"· 全12点(含#4): {ha['all12_lf']['mae']:.2f} / {ha['all12_cb']['mae']:.2f} / {ha['all12_ar1']['mae']:.2f}\n"
              f"· 在线8点前向: {ha['online8_lf']['mae']:.2f} / {ha['online8_cb']['mae']:.2f} / {ha['online8_ar1']['mae']:.2f}",
-             transform=ax2.transAxes, va="top", ha="left", fontsize=8.0,
-             bbox=dict(boxstyle="square,pad=0.28", facecolor="white", edgecolor=C_NAVY, lw=0.85))
-    ax2.set_xticks(xp); ax2.set_xticklabels(labels_x, fontsize=9.2)
+             transform=ax2.transAxes, va="top", ha="left", fontsize=8.6,
+             bbox=dict(boxstyle="square,pad=0.30", facecolor="white", edgecolor=C_NAVY, lw=0.85))
+    ax2.set_xticks(xp); ax2.set_xticklabels(labels_x, fontsize=9.6)
     ax2.set_ylim(-7.4, 11.2)
-    ax2.set_xlabel("精网格 PML_8 局部样本编号 ($J_{\\mathrm{rob}}<10$，不含远端样本 #4)", fontsize=9.8)
-    ax2.set_ylabel("考虑频移代价 $J_{\\mathrm{rob}}(\\mathbf{x})$", fontsize=10.0)
-    ax2.set_title("(b) 精网格 PML_8 留一与在线前向预测误差对比", fontsize=10.5, fontweight="bold", pad=8)
-    ax2.legend(loc="lower left", fontsize=7.6, framealpha=0.96)
+    ax2.set_xlabel("精网格 PML_8 局部样本编号 ($J_{\\mathrm{rob}}<10$，不含远端样本 #4)", fontsize=10.2)
+    ax2.set_ylabel("考虑频移代价 $J_{\\mathrm{rob}}(\\mathbf{x})$", fontsize=10.5)
+    ax2.set_title("(b) 精网格 PML_8 留一与在线前向预测误差对比", fontsize=10.8, fontweight="bold", pad=8)
+    ax2.legend(loc="lower left", fontsize=8.3, framealpha=0.96)
 
     plt.tight_layout(w_pad=1.8)
     plt.savefig(os.path.join(FIGURES_DIR, "fig3_surrogate_s11_validation.png"), bbox_inches="tight")
@@ -521,10 +516,10 @@ def plot_fig4_ablation_convergence(ab_npz, v7, v8_ms):
              label=f"AR1-GP (精网格 $J_{{\\mathrm{{rob}}}}$: {fm(b_ar[-1])})", zorder=7)
 
     ax1.set_xlim(1, 78.5); ax1.set_ylim(-12.5, 60.0)
-    ax1.set_xlabel("累计全波仿真次数 (1–65: 粗网格；66–77: 精网格)", fontsize=9.8)
-    ax1.set_ylabel("各阶段最优代价 (1–65: $J$；66–77: $J_{\\mathrm{rob}}$)", fontsize=9.8)
-    ax1.set_title("(a) 基准试验搜索轨迹 (低保真 $J$ 与精网格 $J_{\\mathrm{rob}}$)", fontsize=10.2, fontweight="bold", pad=8)
-    ax1.legend(loc="upper right", bbox_to_anchor=(0.84, 0.80), fontsize=7.4, framealpha=0.96)
+    ax1.set_xlabel("累计全波仿真次数 (1–65: 粗网格；66–77: 精网格)", fontsize=10.3)
+    ax1.set_ylabel("各阶段最优代价 (1–65: $J$；66–77: $J_{\\mathrm{rob}}$)", fontsize=10.3)
+    ax1.set_title("(a) 基准试验寻优轨迹 (低保真 $J$ 与精网格 $J_{\\mathrm{rob}}$)", fontsize=10.6, fontweight="bold", pad=8)
+    ax1.legend(loc="upper right", bbox_to_anchor=(0.86, 0.81), fontsize=8.1, framealpha=0.96)
 
     # (b) 10 组配对随机种子统计分布箱线图 + 散点：精网格校准层 J_rob vs. 盲测超精网格 J_nom
     pm = v8_ms["summary_stats"]["per_method"]
@@ -553,33 +548,27 @@ def plot_fig4_ablation_convergence(ab_npz, v7, v8_ms):
     rng_j = np.random.default_rng(7)
     for pos, vals, ec in zip(positions, data_all, cols_edge):
         jit = rng_j.uniform(-0.13, 0.13, len(vals))
-        ax2.scatter(pos + jit, vals, s=22, color=ec, edgecolor="white", linewidth=0.5, zorder=5, alpha=0.92)
+        ax2.scatter(pos + jit, vals, s=26, color=ec, edgecolor="white", linewidth=0.5, zorder=5, alpha=0.92)
         med = float(np.median(vals))
         med_str = f"+{med:.2f}" if med > 0 else fm(med)
-        y_lbl = min(vals) - 0.28
+        y_lbl = min(vals) - 0.24
         ax2.text(pos, y_lbl, f"中位\n{med_str}", ha="center", va="top",
-                 fontsize=7.3, fontweight="bold", color=ec)
+                 fontsize=8.2, fontweight="bold", color=ec)
 
     ax2.axvline(3.42, color="#334155", ls="--", lw=1.0, alpha=0.8)
     ax2.axhline(0.0, color="#64748B", ls=":", lw=0.9)
-    ax2.text(1.85, 4.45, "精网格最优代价 $J_{\\mathrm{rob}}$\nAR1 在 10/10 组均更低 ($p=0.0020$)",
-             ha="center", va="top", fontsize=7.8, fontweight="bold", color=C_RED,
-             bbox=dict(boxstyle="square,pad=0.22", facecolor="#FEF2F2", edgecolor=C_RED, lw=0.8))
-    ax2.text(5.00, 4.45, "超精网格独立验证 (~42万) $J_{\\mathrm{nom}}$\n配对差异不显著 ($p=0.232$, 均 10/10 达−6 dB)",
-             ha="center", va="top", fontsize=7.3, fontweight="bold", color=C_NAVY,
-             bbox=dict(boxstyle="square,pad=0.22", facecolor="#EFF6FF", edgecolor=C_NAVY, lw=0.8))
-    ax2.text(0.025, 0.03,
-             f"新增8点均值 $J_{{\\mathrm{{rob}}}}$: AR1={pm['mf_ar1_gp']['added8_mean_j_rob']['mean']:+.2f} vs. "
-             f"TR={pm['tr_random']['added8_mean_j_rob']['mean']:+.2f} / CB={pm['mf_const_bias']['added8_mean_j_rob']['mean']:+.2f} "
-             f"(10/10 组均更低, $p={wx['added8_mean_j_rob']['ar1_vs_tr']['p_two_sided']:.4f}$)",
-             transform=ax2.transAxes, fontsize=7.0, color="#1E293B",
-             bbox=dict(boxstyle="square,pad=0.20", facecolor="#FFFBEB", edgecolor="#D97706", lw=0.75))
+    ax2.text(1.85, 4.35, "精网格最优代价 $J_{\\mathrm{rob}}$\nAR1 在 10/10 组均更低 ($p=0.0020$)",
+             ha="center", va="top", fontsize=8.4, fontweight="bold", color=C_RED,
+             bbox=dict(boxstyle="square,pad=0.24", facecolor="#FEF2F2", edgecolor=C_RED, lw=0.8))
+    ax2.text(5.00, 4.35, "超精网格独立验证 (~42万) $J_{\\mathrm{nom}}$\n配对差异不显著 ($p=0.232$)",
+             ha="center", va="top", fontsize=8.3, fontweight="bold", color=C_NAVY,
+             bbox=dict(boxstyle="square,pad=0.24", facecolor="#EFF6FF", edgecolor=C_NAVY, lw=0.8))
 
     ax2.set_xticks(positions)
-    ax2.set_xticklabels(["TR随机", "常数偏置", "AR1-GP", "TR随机", "常数偏置", "AR1-GP"], fontsize=8.2)
-    ax2.set_ylim(-3.6, 4.85)
-    ax2.set_ylabel("目标函数值 (越小越优)", fontsize=10.0)
-    ax2.set_title("(b) 10 组配对试验结果与 Wilcoxon 检验", fontsize=10.2, fontweight="bold", pad=8)
+    ax2.set_xticklabels(["TR随机", "常数偏置", "AR1-GP", "TR随机", "常数偏置", "AR1-GP"], fontsize=8.9)
+    ax2.set_ylim(-3.15, 4.70)
+    ax2.set_ylabel("目标函数值 (越小越优)", fontsize=10.4)
+    ax2.set_title("(b) 10 组配对试验结果与 Wilcoxon 检验", fontsize=10.6, fontweight="bold", pad=8)
 
     plt.tight_layout(w_pad=1.6)
     plt.savefig(os.path.join(FIGURES_DIR, "fig4_convergence_comparison.png"), bbox_inches="tight")
