@@ -748,26 +748,26 @@ def _plot_3d_lobe(ax, theta_deg, phi_deg, g_dbi, title, r_floor=-18.0):
     ax.plot_surface(X, Y, Z, facecolors=cm.turbo(norm(G_clip)), rstride=1, cstride=1,
                     linewidth=0.10, edgecolor=(0.15, 0.15, 0.15, 0.15), antialiased=True, shade=False)
     rmax = float(np.max(R)) * 1.14
-    ax.plot([0, rmax], [0, 0], [0, 0], color="#475569", lw=1.0, ls="--")
-    ax.plot([0, 0], [0, rmax], [0, 0], color="#475569", lw=1.0, ls="--")
-    ax.plot([0, 0], [0, 0], [0, rmax], color="#0F172A", lw=1.2, ls="-")
-    ax.text(rmax * 1.07, 0, 0, "$x$", fontsize=10.0, fontweight="bold", color="#334155")
-    ax.text(0, rmax * 1.07, 0, "$y$", fontsize=10.0, fontweight="bold", color="#334155")
-    ax.text(0, 0, rmax * 1.05, "$+z$", fontsize=10.2, fontweight="bold", color="#0F172A")
+    ax.plot([0, rmax], [0, 0], [0, 0], color="#475569", lw=0.95, ls="--")
+    ax.plot([0, 0], [0, rmax], [0, 0], color="#475569", lw=0.95, ls="--")
+    ax.plot([0, 0], [0, 0], [0, rmax], color="#0F172A", lw=1.15, ls="-")
+    ax.text(rmax * 1.07, 0, 0, "$x$", fontsize=9.2, fontweight="bold", color="#334155")
+    ax.text(0, rmax * 1.07, 0, "$y$", fontsize=9.2, fontweight="bold", color="#334155")
+    ax.text(0, 0, rmax * 1.05, "$+z$", fontsize=9.4, fontweight="bold", color="#0F172A")
 
     lim = rmax * 0.92
     ax.set_xlim(-lim, lim); ax.set_ylim(-lim, lim); ax.set_zlim(-lim * 0.45, lim * 1.08)
     ax.set_box_aspect([1.0, 1.0, 0.85]); ax.view_init(elev=24, azim=38); ax.set_axis_off()
-    ax.set_title(title, fontsize=10.0, fontweight="bold", pad=-4)
+    ax.set_title(title, fontsize=9.3, fontweight="bold", pad=2)
 
     mappable = cm.ScalarMappable(norm=norm, cmap=cm.turbo); mappable.set_array([])
-    cb = plt.colorbar(mappable, ax=ax, shrink=0.68, aspect=18, pad=0.02)
-    cb.ax.tick_params(labelsize=8.6, direction="in")
-    cb.set_label("增益 / dBi", fontsize=9.0)
+    cb = plt.colorbar(mappable, ax=ax, shrink=0.66, aspect=16, pad=0.01)
+    cb.ax.tick_params(labelsize=8.0, direction="in")
+    cb.set_label("dBi", fontsize=8.4, labelpad=2)
 
 
 def plot_fig7_design_ab_patterns(v7, v7_npz, ver_a, v8_core):
-    """图7：2×2 组合图 —— 2D 极坐标含 Ludwig-3 共极化/交叉极化 + 统一驱动 Design A/B 对比 + 2°×5° 细密 3D 远场"""
+    """图7：1×4 全通栏紧凑组合图 —— 3.50/4.90 GHz 2D 共极化/交叉极化极坐标 + 2°×5° 细密 3D 远场"""
     th_rad = np.deg2rad(v7_npz["theta_2d"])
     Eco35, Hco35, Hxp35 = v7_npz["Gco_e_3p5"], v7_npz["Gco_h_3p5"], v7_npz["Gxp_h_3p5"]
     Eco49, Hco49, Hxp49 = v7_npz["Gco_e_4p9"], v7_npz["Gco_h_4p9"], v7_npz["Gxp_h_4p9"]
@@ -775,60 +775,52 @@ def plot_fig7_design_ab_patterns(v7, v7_npz, ver_a, v8_core):
 
     ff35, ff49 = v7["new_design_b_farfield"]["3p5"], v7["new_design_b_farfield"]["4p9"]
     g0_a_49 = float(v8_core["unified_driver_2x2_factorial"]["cases"]["design_a_unified"]["farfield"]["4p9"]["G0_dBi"])
-    delta_g0 = ff49["G0_dBi"] - g0_a_49
 
-    fig = plt.figure(figsize=(11.2, 8.7))
-    gs = GridSpec(2, 2, height_ratios=[1.26, 0.86], hspace=0.35, wspace=0.16)
+    fig = plt.figure(figsize=(15.4, 4.15))
+    gs = GridSpec(1, 4, width_ratios=[1.16, 1.24, 0.96, 0.96], wspace=0.22)
 
     ax1 = fig.add_subplot(gs[0, 0], projection="polar")
     ax1.set_theta_zero_location("N"); ax1.set_theta_direction(-1)
-    ax1.plot(th_rad, np.clip(Eco35, -30, 11), "-", color=C_NAVY, lw=2.1, label="E 面共极化")
-    ax1.plot(th_rad, np.clip(Hco35, -30, 11), "--", color=C_RED, lw=2.0, label="H 面共极化")
-    ax1.plot(th_rad, np.clip(Hxp35, -30, 11), "-.", color=C_TEAL, lw=1.55, label="H 面交叉极化")
+    ax1.plot(th_rad, np.clip(Eco35, -30, 11), "-", color=C_NAVY, lw=2.0, label="E面共极化")
+    ax1.plot(th_rad, np.clip(Hco35, -30, 11), "--", color=C_RED, lw=1.9, label="H面共极化")
+    ax1.plot(th_rad, np.clip(Hxp35, -30, 11), "-.", color=C_TEAL, lw=1.5, label="H面交叉极化")
     ax1.set_rlim(-30, 10); ax1.set_rticks([-10, 0, 10]); ax1.set_rlabel_position(158)
-    ax1.tick_params(labelsize=9.4); ax1.grid(True, ls=":", lw=0.75, color="#64748B", alpha=0.65)
-    ax1.set_title(
-        f"(a) 3.50 GHz 共极化与交叉极化 (法向 $+{ff35['G0_dBi']:.2f}$ dBi)",
-        fontsize=10.2, fontweight="bold", pad=12,
-    )
-    ax1.legend(loc="lower center", bbox_to_anchor=(0.5, -0.19), ncol=3, fontsize=8.2, frameon=True)
+    ax1.tick_params(labelsize=8.4); ax1.grid(True, ls=":", lw=0.7, color="#64748B", alpha=0.65)
+    ax1.set_title(f"(a) 3.50 GHz 极化方向图\n法向 $+{ff35['G0_dBi']:.2f}$ dBi", fontsize=9.3, fontweight="bold", pad=10)
+    ax1.legend(loc="lower center", bbox_to_anchor=(0.5, -0.25), ncol=2, fontsize=7.4, frameon=True)
 
     ax2 = fig.add_subplot(gs[0, 1], projection="polar")
     ax2.set_theta_zero_location("N"); ax2.set_theta_direction(-1)
-    ax2.plot(th_rad, np.clip(Eco49, -30, 11), "-", color=C_NAVY, lw=2.05, label="B E 面共极化")
-    ax2.plot(th_rad, np.clip(v7_npz["G_h_4p9"], -30, 11), "--", color=C_RED, lw=2.1, label="B H 面总增益")
-    ax2.plot(th_rad, np.clip(Hxp49, -30, 11), "-.", color=C_TEAL, lw=1.6, label="B H 面交叉极化")
-    ax2.plot(th_rad, np.clip(Gh49_A, -30, 11), ":", color="#64748B", lw=1.75, label="A H 面总增益")
-    # 标出法向 0° 与高频 H 面峰值方向 ±34°
-    ax2.plot([0.0], [ff49["G0_dBi"]], "o", color=C_RED, markersize=5.2, zorder=8)
+    ax2.plot(th_rad, np.clip(Eco49, -30, 11), "-", color=C_NAVY, lw=1.95, label="B E面共极化")
+    ax2.plot(th_rad, np.clip(v7_npz["G_h_4p9"], -30, 11), "--", color=C_RED, lw=2.0, label="B H面总增益")
+    ax2.plot(th_rad, np.clip(Hxp49, -30, 11), "-.", color=C_TEAL, lw=1.55, label="B H面交叉极化")
+    ax2.plot(th_rad, np.clip(Gh49_A, -30, 11), ":", color="#64748B", lw=1.65, label="A H面总增益")
+    ax2.plot([0.0], [ff49["G0_dBi"]], "o", color=C_RED, markersize=4.8, zorder=8)
     ax2.plot([np.deg2rad(34.0), np.deg2rad(-34.0)], [ff49["gain_2d_peak_dBi"], ff49["gain_2d_peak_dBi"]],
-             "^", color=C_TEAL, markersize=5.6, zorder=8)
-    ax2.annotate(f"法向 0°\nA: {fm(g0_a_49, '.1f')} → B: +{ff49['G0_dBi']:.2f} dBi",
-                 xy=(0.0, ff49["G0_dBi"] - 0.6), xytext=(np.deg2rad(152), 2.5),
-                 arrowprops=dict(arrowstyle="->", color=C_RED, lw=1.0, connectionstyle="arc3,rad=0.14"),
-                 fontsize=7.6, fontweight="bold", color=C_RED, ha="center",
-                 bbox=dict(boxstyle="square,pad=0.20", facecolor="white", edgecolor=C_RED, lw=0.75, alpha=0.96))
-    ax2.annotate("±34° 峰值\n交叉占 88.5%",
-                 xy=(np.deg2rad(34.0), ff49["gain_2d_peak_dBi"]), xytext=(np.deg2rad(66.0), 17.2),
-                 arrowprops=dict(arrowstyle="->", color=C_TEAL, lw=1.0, connectionstyle="arc3,rad=-0.12"),
-                 fontsize=7.6, fontweight="bold", color=C_TEAL, ha="center", annotation_clip=False,
-                 bbox=dict(boxstyle="square,pad=0.18", facecolor="white", edgecolor=C_TEAL, lw=0.75, alpha=0.96))
+             "^", color=C_TEAL, markersize=5.2, zorder=8)
+    ax2.annotate(f"0°: {fm(g0_a_49, '.1f')}→+{ff49['G0_dBi']:.2f}",
+                 xy=(0.0, ff49["G0_dBi"] - 0.6), xytext=(np.deg2rad(154), 3.0),
+                 arrowprops=dict(arrowstyle="->", color=C_RED, lw=0.95, connectionstyle="arc3,rad=0.14"),
+                 fontsize=7.0, fontweight="bold", color=C_RED, ha="center",
+                 bbox=dict(boxstyle="square,pad=0.16", facecolor="white", edgecolor=C_RED, lw=0.7, alpha=0.96))
+    ax2.annotate("±34°\n交叉88.5%",
+                 xy=(np.deg2rad(34.0), ff49["gain_2d_peak_dBi"]), xytext=(np.deg2rad(68.0), 17.5),
+                 arrowprops=dict(arrowstyle="->", color=C_TEAL, lw=0.95, connectionstyle="arc3,rad=-0.12"),
+                 fontsize=7.0, fontweight="bold", color=C_TEAL, ha="center", annotation_clip=False,
+                 bbox=dict(boxstyle="square,pad=0.16", facecolor="white", edgecolor=C_TEAL, lw=0.7, alpha=0.96))
     ax2.set_rlim(-30, 10); ax2.set_rticks([-10, 0, 10]); ax2.set_rlabel_position(202)
-    ax2.tick_params(labelsize=9.4); ax2.grid(True, ls=":", lw=0.75, color="#64748B", alpha=0.65)
-    ax2.set_title(
-        f"(b) 4.90 GHz 设计 A/B 对比与交叉极化 (主切面峰 {ff49['gain_2d_peak_dBi']:.2f} dBi)",
-        fontsize=10.1, fontweight="bold", pad=12,
-    )
-    ax2.legend(loc="lower center", bbox_to_anchor=(0.5, -0.19), ncol=2, fontsize=8.0, frameon=True)
+    ax2.tick_params(labelsize=8.4); ax2.grid(True, ls=":", lw=0.7, color="#64748B", alpha=0.65)
+    ax2.set_title(f"(b) 4.90 GHz A/B对比与交叉极化\n主切面峰 {ff49['gain_2d_peak_dBi']:.2f} dBi", fontsize=9.3, fontweight="bold", pad=10)
+    ax2.legend(loc="lower center", bbox_to_anchor=(0.5, -0.25), ncol=2, fontsize=7.4, frameon=True)
 
-    ax3 = fig.add_subplot(gs[1, 0], projection="3d")
-    ax4 = fig.add_subplot(gs[1, 1], projection="3d")
+    ax3 = fig.add_subplot(gs[0, 2], projection="3d")
+    ax4 = fig.add_subplot(gs[0, 3], projection="3d")
     _plot_3d_lobe(ax3, v7_npz["theta_3d"], v7_npz["phi_3d"], v7_npz["G_3d_3p5"],
-                  f"(c) 设计 B 3.50 GHz 3D 增益 (峰 {ff35['gain_3d_peak_dBi']:.2f} dBi)")
+                  f"(c) 设计 B 3.50 GHz 3D\n峰值 {ff35['gain_3d_peak_dBi']:.2f} dBi")
     _plot_3d_lobe(ax4, v7_npz["theta_3d"], v7_npz["phi_3d"], v7_npz["G_3d_4p9"],
-                  f"(d) 设计 B 4.90 GHz 3D 增益 (峰 {ff49['gain_3d_peak_dBi']:.2f} dBi)")
+                  f"(d) 设计 B 4.90 GHz 3D\n峰值 {ff49['gain_3d_peak_dBi']:.2f} dBi")
 
-    fig.subplots_adjust(left=0.04, right=0.96, top=0.93, bottom=0.03)
+    fig.subplots_adjust(left=0.02, right=0.98, top=0.84, bottom=0.18)
     plt.savefig(os.path.join(FIGURES_DIR, "fig7_radiation_patterns.png"), bbox_inches="tight")
     plt.close()
 
